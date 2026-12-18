@@ -32,6 +32,7 @@
 | [.collab/TASK_BOARD.md](./.collab/TASK_BOARD.md) | 任务看板与并行依赖 DAG（`T-001` ~ `T-007`） | 所有人 / Agent |
 | [.collab/DECISIONS.md](./.collab/DECISIONS.md) | 架构决策记录（ADR） | 所有 Agent |
 | [.collab/HANDOFF_LOG.md](./.collab/HANDOFF_LOG.md) | 追加式跨 Agent 交接日志 | 所有 Agent |
+| [.collab/DISPATCH_LOG.md](./.collab/DISPATCH_LOG.md) | lead 维护的跨模型派发、分支对应与合闸门禁台账（ADR-010） | 所有 Agent |
 | [.collab/prompts/KICKOFF_PROMPTS.md](./.collab/prompts/KICKOFF_PROMPTS.md) | 可直接复制发给其他 Agent 的开工 Prompt 模板 | 项目指挥者（你） |
 
 ---

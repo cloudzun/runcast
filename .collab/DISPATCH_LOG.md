@@ -1,0 +1,32 @@
+# 跨模型派发与合闸记录（DISPATCH_LOG）
+
+> 由 **lead** 在 `main` 维护（ADR-010），不属于任何子任务所有者。时间均为 Asia/Shanghai。
+> 模型路由写作 `<provider>/<model>`（DSH subagent）；任务执行细节与验证输出以各条 HANDOFF_LOG 为准。
+> 分支：`task/t-00x`（worktree：`.worktrees/t-00x`，已 gitignore，从派发时的 `main` 创建）。
+
+---
+
+## 1. 派发记录
+
+| 轮次 | Task | 模型路由（Owner） | 分支 | 基线提交 | 派发时间 | 交付提交 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | Phase 0.5 契约加固 | RunCast Lead / DSH（本会话） | `main` | `3415490` | 2026-12-18 13:31 | 见 `main` HEAD | DONE |
+| 1 | T-001 工程基座 | `opencode-go/glm-5.3`（DSH subagent / glm-5.3） | `task/t-001` | 待填 | 待填 | 待填 | PENDING |
+| 2 | T-002 数据层 | 待定 | `task/t-002` | 待填 | 待填 | 待填 | BLOCKED |
+| 2 | T-003 算法引擎 | 待定 | `task/t-003` | 待填 | 待填 | 待填 | BLOCKED |
+| 2 | T-004 UI 组件库 | 待定 | `task/t-004` | 待填 | 待填 | 待填 | BLOCKED |
+| 3 | T-005 应用总装 | 待定 | `task/t-005` | 待填 | 待填 | 待填 | BLOCKED |
+| 4 | T-006 集成测试 | 待定 | `task/t-006` | 待填 | 待填 | 待填 | BLOCKED |
+| 5 | T-007 独立审查 | 待定 | `task/t-007` | 待填 | 待填 | 待填 | BLOCKED |
+
+## 2. 合闸记录（lead 复跑门禁后才算 DONE）
+
+| 顺序 | 合入提交 | 来源分支 | main 上复跑结果（typecheck / test / build） | 时间 | 备注 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | `3415490` | `main`（基线） | N/A（尚无代码） | 2026-12-18 13:31 | Phase 0 基线 |
+
+## 3. 异常与返修
+
+| 编号 | 关联 Task | 现象 / 证据 | 处理 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| - | - | - | - | - |

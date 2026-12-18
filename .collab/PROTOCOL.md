@@ -38,6 +38,7 @@
   - 将目标任务状态改为 `IN_PROGRESS`
   - 填写 `Owner`（格式：`Agent名称 / 模型名称`，例：`Claude Code / Sonnet 4.6`）
   - 填写 `Updated`（格式：`YYYY-MM-DD HH:mm`）
+- Git worktree 模式下 lead 可在派发前预登记到 `main`，执行 Agent 开工前核对该行；详见 §7。
 
 ### Step 3：严格遵守独占文件边界
 - 每个任务在 `TASK_BOARD.md` 中定义了明确的 `Owned Files`。
@@ -74,6 +75,7 @@
 
 ### [YYYY-MM-DD HH:mm] <Task ID> · <状态: DONE | PARTIAL | BLOCKED>
 - **Agent / Model**: `<如 Claude Code / Claude Sonnet 4.6>`
+- **分支 / 提交**: `task/t-00x @ <short-sha>`（worktree 模式；无 Git 时可写 `-`）
 - **完成内容**:
   - <列出关键产出与实现要点>
 - **变更文件**:
@@ -97,3 +99,15 @@
 2. **发现前序 Agent 的 Bug**：
    - 若 Bug 在你负责的模块外且阻塞当前任务：在 `HANDOFF_LOG.md` 写明最小复现步骤；若无其他并行 Agent 占用该文件，可直接顺手修复并在日志中注明「跨模块热修 + 原因」，同时补上回归测试。
 3. **测试/构建失败不可隐瞒**：绝不允许通过注释测试用例、放宽 TypeScript `strict` 或使用 `@ts-ignore` / `any` 来强行通过门禁。
+
+---
+
+## 7. 并行执行模式：Git 基线 + 独立 worktree + lead 串行合闸（ADR-010）
+
+1. **权威与分支**：`main` 是唯一集成分支与权威记录；每个任务使用 `task/t-00x` 分支与 `.worktrees/t-00x` worktree（已 gitignore），从当前 `main` 创建。不同时在同一工作目录并行写文件，也不让多个 Agent 直接提交 `main`。
+2. **派发与认领**：lead 在派发前于 `main` 的 `TASK_BOARD.md` 预登记该任务 `IN_PROGRESS`、Owner（`DSH subagent / <provider/model>`）与 Updated 并提交。执行 Agent 开工前先核对该行；若缺失，自行补填后再改代码。
+3. **执行边界**：Agent 只在自身 worktree 内改本任务 Owned Files 与 `.collab` 状态文件；先在 worktree 内读全必读文档。门禁照旧：在 worktree 内实际运行 `npm run typecheck` / `npm run test` / `npm run build`，并在 HANDOFF_LOG 贴结果摘要。
+4. **提交与分工**：Agent 结束时更新本任务行（DONE 需三命令通过）、PROJECT_STATE、追加 HANDOFF_LOG，并 commit 到自己的分支（`feat|fix|test|docs|chore(T-00x): ...`）；不 push、不合并、不碰主工作目录或其他 worktree。worktree 本地 git 身份由 lead 设为 `T-00x / <模型名>`。lead 维护 `.collab/DISPATCH_LOG.md`。
+5. **合闸**：lead 检查 diff 只落在 Owned Files 与 `.collab`、在 worktree 复跑三条门禁后，`git merge --no-ff task/t-00x` 合入 `main`；仅由 lead 解决 `.collab` 冲突并保留全部 handoff；合并后在 `main` 再跑三条门禁。不合格不合并、退回重做或开返修项。
+6. **并行与下游**：Wave 1 三路各自 worktree 内全量门禁互不影响；全部合入后 lead 在 main 统一复跑。下游任务（T-005 及以后）只能从已合并的 `main` 建 worktree。并行期间 worktree 里的 `.collab` 只是任务草稿，合并后的 main 版本才是下游可见的权威记录。
+7. **审查只读**：T-007 只写 `.collab/REVIEW_REPORT.md` 与状态文件，不直接改源码；P0/P1 由 lead 在 TASK_BOARD 新增 `T-008` 返修项并派发。

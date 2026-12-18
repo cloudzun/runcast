@@ -49,3 +49,95 @@
 - **状态**：Accepted
 - **背景**：相对湿度受气温影响极大（10°C 时 85% 湿度很舒适，30°C 时 85% 湿度极度危险）。跑步科学界普遍以 **露点温度（Dew Point）** 和 **气温 + 露点之和** 衡量真实排汗散热负荷。
 - **决策**：跑步评分的闷热维度以 `dewPointC` 计算，高温高湿配速折损以 `heatLoadIndex = temperatureC + dewPointC` 分级（详见 `docs/SPEC.md` 第 5.2 与 5.6 节）。
+
+---
+
+## ADR-006：补齐评分算法确定性契约（每日评分映射、窗口聚合、黄金用例）
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：原 5.7 仅写“调用统一扣分逻辑”，每日字段映射、安全封顶与 UV 是否计入未定义；5.3 的窗口聚合字段、同分排序、空输入行为也不完整。不同模型会产出不同分数，违背“确定性纯函数”的前提。
+- **决策**：
+  - 5.7 每日评分固定映射：代表体感温度 = `(apparentTempMaxC + apparentTempMinC) / 2`；`precipitationSumMm` / `precipitationProbabilityMax` / `windSpeedMaxKmh` / `weatherCode` 分别代入 5.2 对应扣分；**不计算**湿度、AQI、UV 三维；保留天气码与代表体感温度触发的安全封顶。
+  - 5.3 明确候选窗口索引、1 小时退化窗口、窗口摘要字段（max/avg 规则）、排序规则、`allWindowsPoor` 空集行为、日照阶段按日期匹配 daily（缺日用 `night`）。
+  - 新增 SPEC 5.9 黄金用例：G1–G3 对 `calculateRunScore`，G4 对 `evaluateDailyRunScore`；T-003 必须把它们写成 Vitest 断言（含 factors 扣分数值与 safetyAlert 原文）。
+- **影响**：T-003 按 SPEC 5.2/5.3/5.7/5.9 实现；T-006/T-007 用黄金用例核验。
+
+---
+
+## ADR-007：数据层映射、缺失值与定位契约
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：实测北京 `forecast.current.time = 13:15` 而 `air-quality.current.time = 13:00`；Open-Meteo 没有逆地理编码接口；SPEC 未定义预报数组的 `null` 映射、过期缓存是否回写、AQI 部分为 null 时的可用性。
+- **决策**：
+  - `CurrentWeather.airQuality` 优先取 AQ 响应的 `current`，缺失/全 null 时回退按小时 Map；`hourly[i].airQuality` 始终按 `hourly.time` 精确匹配。`airQualityAvailable` 仅在 AQ 请求失败或所有字段全 null 时为 false；部分字段 null 保留其余值。
+  - Forecast 缺失值：核心字段为 null 丢弃该条记录（current 核心字段缺失则 Forecast 无效），辅助字段 null 按 0 映射；不补造记录；过滤后 hourly/daily 为空视为 Forecast 无效。明确列表见 SPEC 4.5。
+  - 缓存：未过期且非强制刷新直接返回；网络成功才写缓存；Forecast 失败可回退任意可解析缓存并置 `fromStaleCache: true`，保留原 `fetchedAt` 且**不回写**；无缓存抛 `WeatherFetchError`（中文 message）。AQ 失败不阻断主数据但使 AQ 置空。
+  - `getCurrentPositionCity()` 返回固定格式坐标 City（`coord:<lat.toFixed(2)>_<lon.toFixed(2)>`、`name='当前位置'`、`country='当前定位'`），拒绝授权/不可用/超时/不支持分别 reject 固定中文 Error message。`searchCities` 失败 reject 中文 Error，无结果 `[]`。
+  - Forecast / Air Quality / Geocoding 的每次请求各自使用 `AbortController`，10 秒超时。
+- **影响**：T-002 按 SPEC 4.4/4.5 实现并覆盖单测；T-005 只展示 `Error.message`，不依赖子类。
+
+---
+
+## ADR-008：UI 边界、逐时详情归属与格式化函数精确口径
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：DESIGN 的第二屏描述与 `AdvicePanel` 单组件 Props 冲突；逐时详情要求的穿衣/热负荷摘要不在 `HourlyTimeline` Props 中，且组件不得调用 engine；`formatPace` / `adjustPaceRange` 等输出格式未定。
+- **决策**：
+  - `AdvicePanel` 保持单组件单 Props（卡片内含穿衣 / 补水防晒 / 配速三段）；T-005 把它作为一个栅格项摆放，不同时拆成两张卡。DESIGN 第二屏布局同步修订。
+  - `HourlyTimeline`（T-004）只负责横向列表、选中态与基础小时信息；选中小时详情条由 T-005 在 `App.tsx` 中基于 `hours[selectedIndex]` 渲染，可调用 `recommendGear(hour)` / `recommendHydration(hour)` / `calculatePaceImpact(hour.temperatureC, hour.dewPointC)`。
+  - `CityManager` 内部负责 300ms 防抖、丢弃过期响应、loading / 无结果 / 失败态；`onSearchCities` 由 T-005 直通 `searchCities` 且不重复防抖；reject 时展示 `error.message`。
+  - 精确化 `formatPace`（四舍五入到秒、m:ss、无效返回 `--:--`）、`adjustPaceRange`（minSec/maxSec 取整公式、formattedRange 用 en dash `–` U+2013 无空格、无效 base 返回 `{minSec:0,maxSec:0,formattedRange:'--:--'}`）、`formatWindDirection`（8 方位数组按 `Math.round(deg/45)%8`）、`extractHHmm`（slice(11,16)，长度不足返回 `--:--`）。
+  - `recommendGear` 与 `recommendHydration` 的入参类型明确为 `CurrentWeather | HourlyWeather`。
+- **影响**：T-001 按 SPEC 5.6 实现 format；T-004 按 SPEC 6 边界实现；T-005 负责所选小时详情条。
+
+---
+
+## ADR-009：工程基座版本锁定与 typecheck 门禁修正
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：T-001 prompt 未锁依赖主版本，当前 npm 源上最新 Vitest 已到 5.x；实测 TypeScript 5.9.3 下，solution-style tsconfig（`files: []` + references）执行 `tsc --noEmit` 对故意类型错误返回 0（空跑），而 `tsc -b --noEmit` 能正确报错。
+- **决策**：
+  - T-001 必须将主版本锁定为 React 18.x / ReactDOM 18.x / Vite 5.x（如 ^5.4.21）/ Tailwind CSS 3.x（^3.4.x）/ TypeScript 5.9.x（^5.9.3）/ Vitest 3.x（^3.2.7），并提交 `package-lock.json`；不得安装 React 19、Tailwind 4、Vitest 5。
+  - `package.json` 的 `typecheck` 改为 `"tsc -b --noEmit"`，其余 scripts 不变；构建仍为 `"tsc -b && vite build"`。
+  - T-001 必须配置 Vitest：`environment: 'jsdom'`、`globals: true`、`setupFiles: ['./src/test/setup.ts']`、`@` 别名；setup 导入 `@testing-library/jest-dom/vitest`；tsconfig 配好 `vitest/globals` 与 jest-dom 类型，确保组件测试的类型检查可用。
+  - T-001 必须做一次 typecheck 探针：在 `src/` 临时写入一个类型错误确认 `npm run typecheck` 退出非 0，随后撤销探针并把结果写入 HANDOFF_LOG。
+  - T-001 独占文件补充：`tsconfig.app.json`（若采用 references 结构）、`src/vite-env.d.ts`；`tsconfig.node.json` 仍归 T-001。
+- **影响**：SPEC 第 1 节脚本与版本表、TASK_BOARD T-001 同步。
+
+---
+
+## ADR-010：跨模型执行采用 Git 基线 + 每任务独立 worktree + lead 串行合闸
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：Wave 1 三路并行共享 `.collab/` 状态文件与 npm 构建产物；同一工作目录并发改看板、跑全量 test/build 会互相污染。跨模型实验还需要可追溯的模型—任务—提交对应关系。
+- **决策**：
+  - `main` 为唯一集成分支与权威记录。lead 先提交基线，再在 `main` 维护合同与状态；每个任务使用独立分支 `task/t-00x` 与独立 worktree `.worktrees/t-00x`（已 gitignore），从当前 `main` 创建。
+  - lead 在派发前于 `main` 的 `TASK_BOARD.md` 预登记该任务 `IN_PROGRESS`、Owner（`DSH subagent / <provider/model>`）与 Updated 并提交；执行 Agent 开工前先核对本任务认领信息，缺失则补填后再动代码。
+  - Agent 只在自身 worktree 内修改该任务 Owned Files 与 `.collab` 状态文件；按原门禁要求实际运行 `npm run typecheck` / `npm run test` / `npm run build`；结束时更新 TASK_BOARD 本任务行、PROJECT_STATE，按模板追加 HANDOFF_LOG（新增“分支 / 提交”行），并 commit 到自己的分支。禁止 push、禁止直接改 `main` 或其他 worktree。
+  - 每个 worktree 的本地 Git 身份为 `T-00x / <模型名>`、邮箱 `t00x@runcast.local`；提交信息前缀 `feat|fix|test|docs|chore(T-00x): ...`。lead 的提交身份为 `RunCast Lead / DSH`。
+  - lead 验收：检查 diff 仅落在 Owned Files 与 `.collab/`；在 worktree 复跑全部三条门禁；通过后 `git merge --no-ff task/t-00x -m "merge: T-00x ..."` 合入 `main`。`.collab` 冲突只由 lead 解决并保留全部 handoff；合并后在 `main` 复跑三条门禁。不合格不合并，退回或开返修项。
+  - Wave 1 三路各在独立 worktree 跑全量门禁，互不污染；三路全部合入后 lead 在 `main` 统一复跑。下游任务（T-005 等）只能从已合并的 `main` 建 worktree。
+  - T-007 改为只读审查（只写 `.collab/REVIEW_REPORT.md` 与 `.collab` 状态文件），不直接修源码；P0/P1 由 lead 在 TASK_BOARD 新增 T-008 返修项并派发修复。T-007 依赖改为 `T-006`（Wave 3 顺序执行）。
+  - 新增 lead 维护的 `.collab/DISPATCH_LOG.md`：记录每次派发的 Wave / Task / 模型路由 / 分支 / worktree / 起止时间 / 提交 / 门禁结果。
+  - `PROTOCOL.md` 增加 §7 并行执行细则；HANDOFF_LOG 模板增加“分支 / 提交”一行。
+- **影响**：本 ADR 之后所有任务按此模式派发与记录。
+
+---
+
+## ADR-011：PRD/DESIGN 与 SPEC 口径对齐（不改产品范围）
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **决策**：
+  - 光线标签统一为 SPEC 5.3 四值：`"晨跑 · 日出光线"` / `"白天"` / `"傍晚 · 日落前后"` / `"夜跑 · 建议反光装备"`。
+  - 页面展示的 `gradeLabel` 以 SPEC 5.1 为准（PRD 括号中的体验说明不算标签）。
+  - PRD “点击或悬停”统一为“点击/轻点选中”；不要求悬停交互。
+  - AC-01 的“3 秒内展示”改为：首次打开立即展示骨架屏；在本项目本机网络环境下（实测 Open-Meteo 约 1–2 秒）作为人工实测目标，3 秒不是自动化硬断言；慢网/失败走缓存或错误重试降级路径并把耗时记入验收记录。
+  - AC-07 的定位自动化验收允许 mock `navigator.geolocation`；真实浏览器人工核验授权成功与拒绝提示两条路径。
+  - T-006 的验收覆盖面统一为 AC-01 ~ AC-09（含工程门禁）。
+- **影响**：PRD、DESIGN、TASK_BOARD、KICKOFF_PROMPTS 同步措辞；不新增功能。

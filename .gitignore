@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Local task worktrees (ADR-010)
+.worktrees/
+
 # Build outputs
 dist/
 dist-ssr/
