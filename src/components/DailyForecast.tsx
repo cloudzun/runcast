@@ -19,7 +19,7 @@ const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周�
  * lg 段（≥1024px）再恢复舒展列宽，保证 1024px 下不横向溢出。
  */
 const DESKTOP_ROW_GRID =
-  'md:grid md:grid-cols-[4rem_minmax(0,1fr)_6rem_4.75rem_5.25rem_6rem_minmax(5rem,5.5rem)] lg:grid-cols-[5.5rem_minmax(0,1fr)_6.5rem_5rem_5.5rem_6.5rem_minmax(6.5rem,9rem)] md:items-center md:gap-3';
+  'md:grid md:grid-cols-[4rem_minmax(0,1fr)_6rem_4.75rem_5.25rem_6rem_minmax(5rem,5.5rem)] lg:grid-cols-[5.5rem_minmax(7rem,1fr)_7rem_5.75rem_6.5rem_7.25rem_minmax(8.5rem,1.4fr)] md:items-center md:gap-3';
 
 /** 复用既有语义色板（DESIGN §2），且等级文字始终可见，不只靠颜色区分。 */
 const UV_LEVEL_CLASS: Record<UvLevelLabel, string> = {

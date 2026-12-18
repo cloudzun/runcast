@@ -45,18 +45,20 @@ interface MetricCardProps {
 
 function MetricCard({ icon, label, children, hint }: MetricCardProps) {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-        <span className="shrink-0 text-sky-600" aria-hidden="true">
-          {icon}
-        </span>
-        <span className="min-w-0 truncate">{label}</span>
-      </div>
-      <div className="mt-1.5 break-words text-base font-bold leading-tight text-slate-900 tabular-nums">
-        {children}
+    <div className="flex h-full min-w-0 flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
+      <div>
+        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <span className="shrink-0 text-sky-600" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="min-w-0 truncate">{label}</span>
+        </div>
+        <div className="mt-1.5 break-words text-base font-bold leading-tight text-slate-900 tabular-nums">
+          {children}
+        </div>
       </div>
       {hint ? (
-        <p className="mt-1 break-words text-xs leading-snug text-slate-500 tabular-nums">{hint}</p>
+        <p className="mt-1.5 break-words text-xs leading-snug text-slate-500 tabular-nums">{hint}</p>
       ) : null}
     </div>
   );
@@ -75,7 +77,7 @@ export function WeatherMetricsGrid({ current, todayDaily }: WeatherMetricsGridPr
     : null;
 
   return (
-    <section aria-label="核心气象指标" className="grid grid-cols-2 gap-2.5 sm:gap-3">
+    <section aria-label="核心气象指标" className="grid flex-1 grid-cols-2 gap-2.5 sm:gap-3">
       <MetricCard
         icon={<Thermometer className="h-3.5 w-3.5" />}
         label="露点温度"

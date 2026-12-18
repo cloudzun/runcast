@@ -49,7 +49,7 @@ export function BestWindowCard({ windows, allWindowsPoor, sunrise, sunset }: Bes
       {allWindowsPoor ? (
         <div
           role="status"
-          className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-800"
+          className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800"
         >
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
           <p>未来 24 小时户外条件均不理想，建议安排休息或室内跑步机</p>
@@ -57,19 +57,19 @@ export function BestWindowCard({ windows, allWindowsPoor, sunrise, sunset }: Bes
       ) : null}
 
       {list.length === 0 ? (
-        <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
+        <div className="mt-3 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
           <CloudOff className="h-6 w-6 text-slate-400" aria-hidden="true" />
           <p className="text-sm font-medium text-slate-600">暂无可用的开跑窗口</p>
           <p className="text-xs leading-relaxed text-slate-500">逐时天气数据不足时无法推荐时段，请稍后刷新重试。</p>
         </div>
       ) : (
-        <ol className="mt-4 flex-1 space-y-3">
+        <ol className="mt-3 flex-1 space-y-2.5">
           {list.map((window, index) => {
             const isFirst = index === 0;
             return (
               <li
                 key={`${window.startTime}-${window.endTime}-${index}`}
-                className={`rounded-xl border p-3.5 sm:p-4 ${
+                className={`rounded-xl border p-3 ${
                   isFirst ? 'border-sky-300 bg-sky-50/50 shadow-sm' : 'border-slate-200 bg-slate-50/60'
                 }`}
               >
@@ -92,11 +92,11 @@ export function BestWindowCard({ windows, allWindowsPoor, sunrise, sunset }: Bes
                   <GradeBadge grade={window.grade} label={window.gradeLabel} score={window.score} />
                 </div>
 
-                <p className="mt-1.5 text-xs font-medium text-sky-700">
+                <p className="mt-1 text-xs font-medium text-sky-700">
                   {window.daylightLabel?.trim() || '光线信息暂缺'}
                 </p>
 
-                <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+                <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs">
                   <div className="inline-flex items-center gap-1">
                     <dt className="text-slate-500">温度</dt>
                     <dd className="font-semibold text-slate-800 tabular-nums">{formatNumber(window.avgTempC, 0)}°C</dd>
@@ -128,7 +128,7 @@ export function BestWindowCard({ windows, allWindowsPoor, sunrise, sunset }: Bes
                 </dl>
 
                 {window.reason?.trim() ? (
-                  <p className="mt-2.5 break-words text-xs leading-relaxed text-slate-600">{window.reason}</p>
+                  <p className="mt-1.5 break-words text-xs leading-relaxed text-slate-600">{window.reason}</p>
                 ) : null}
               </li>
             );

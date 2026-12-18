@@ -55,10 +55,10 @@ function GearColumn({ title, items, emptyText }: GearColumnProps) {
   const list = Array.isArray(items) ? items.filter((item) => typeof item === 'string' && item.trim().length > 0) : [];
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+    <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
       <h4 className="text-xs font-semibold tracking-wide text-slate-500">{title}</h4>
       {list.length > 0 ? (
-        <ul className="mt-2 space-y-1.5">
+        <ul className="mt-1.5 space-y-1">
           {list.map((item, index) => (
             <li key={`${title}-${index}`} className="flex items-start gap-1.5 text-sm leading-snug text-slate-700">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
@@ -67,7 +67,7 @@ function GearColumn({ title, items, emptyText }: GearColumnProps) {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-slate-500">{emptyText}</p>
+        <p className="mt-1.5 text-sm text-slate-500">{emptyText}</p>
       )}
     </div>
   );
@@ -109,7 +109,7 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
   return (
     <section
       aria-label="跑者穿衣、补水与配速建议"
-      className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"
+      className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-5"
     >
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
@@ -121,9 +121,9 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
         </div>
       </div>
 
-      <div className="mt-5 divide-y divide-slate-100">
+      <div className="mt-4 flex flex-1 flex-col justify-between divide-y divide-slate-100">
         {/* 第一段：穿衣与装备 */}
-        <section aria-labelledby={`${panelId}-gear`} className="pb-5">
+        <section aria-labelledby={`${panelId}-gear`} className="pb-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h3 id={`${panelId}-gear`} className="flex items-center gap-2 text-base font-semibold text-slate-900">
               <Shirt className="h-4 w-4 text-sky-600" aria-hidden="true" />
@@ -131,13 +131,13 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
             </h3>
             <p className="text-xs text-slate-500">按开跑 10 分钟后的体感推荐</p>
           </div>
-          <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">{gearHeadline}</p>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600">{gearHeadline}</p>
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <GearColumn title="上装" items={gear.tops} emptyText="暂无上装建议" />
             <GearColumn title="下装" items={gear.bottoms} emptyText="暂无下装建议" />
             <GearColumn title="配件" items={gear.accessories} emptyText="当前天气无需额外配件" />
           </div>
-          <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+          <p className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
             <span className="min-w-0 break-words">
               <span className="font-semibold">开跑提醒：</span>
@@ -147,13 +147,13 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
         </section>
 
         {/* 第二段：补水与防晒 */}
-        <section aria-labelledby={`${panelId}-hydration`} className="py-5">
+        <section aria-labelledby={`${panelId}-hydration`} className="py-4">
           <h3 id={`${panelId}-hydration`} className="flex items-center gap-2 text-base font-semibold text-slate-900">
             <GlassWater className="h-4 w-4 text-sky-600" aria-hidden="true" />
             补水与防晒
           </h3>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500">建议补水量</p>
@@ -161,12 +161,12 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
                     {waterText}
                   </p>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-600">
-                  <GlassWater className="h-5 w-5" aria-hidden="true" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-600">
+                  <GlassWater className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
               <p
-                className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                   needElectrolytes
                     ? 'border-amber-200 bg-amber-50 text-amber-800'
                     : 'border-slate-200 bg-white text-slate-600'
@@ -182,14 +182,14 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
               <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">{electrolyteNote}</p>
             </div>
 
-            <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-500">UV / SPF 防晒</p>
                   <p className="mt-1 break-words text-xl font-bold leading-tight text-slate-900">{uvLevelText}</p>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
-                  <SunMedium className="h-5 w-5" aria-hidden="true" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
+                  <SunMedium className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
               <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">{sunProtectionNote}</p>
@@ -198,12 +198,12 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
         </section>
 
         {/* 第三段：高温配速折损 + 参考配速换算 */}
-        <section aria-labelledby={`${panelId}-pace`} className="pt-5">
+        <section aria-labelledby={`${panelId}-pace`} className="pt-4">
           <h3 id={`${panelId}-pace`} className="flex items-center gap-2 text-base font-semibold text-slate-900">
             <Gauge className="h-4 w-4 text-sky-600" aria-hidden="true" />
             高温配速折损
           </h3>
-          <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-500">热负荷指数（气温 + 露点）</p>
@@ -226,38 +226,40 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
                 </p>
               </div>
             </div>
-            <p className="mt-2.5 break-words text-sm leading-relaxed text-slate-600">{paceAdvice}</p>
+            <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">{paceAdvice}</p>
 
-            <div className="mt-4 border-t border-slate-200/80 pt-4">
-              <p id={paceGroupLabelId} className="text-xs font-medium text-slate-500">
-                参考配速档位（分钟/公里）
-              </p>
-              <div role="group" aria-labelledby={paceGroupLabelId} className="mt-2 flex flex-wrap gap-1.5">
-                {PACE_TIERS.map((tier) => {
-                  const isSelected = tier.seconds === selectedPace;
-                  return (
-                    <button
-                      key={tier.seconds}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setSelectedPace(tier.seconds)}
-                      className={`relative inline-flex min-h-[44px] min-w-[2.75rem] items-center justify-center rounded-xl border px-2 text-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
-                        isSelected
-                          ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50'
-                      }`}
-                    >
-                      {isSelected ? (
-                        <Check className="absolute right-1 top-1 h-3 w-3" aria-hidden="true" />
-                      ) : null}
-                      {tier.label}
-                    </button>
-                  );
-                })}
+            <div className="mt-3 grid grid-cols-1 items-center gap-3 border-t border-slate-200/80 pt-3 md:grid-cols-[auto_minmax(0,1fr)]">
+              <div className="min-w-0">
+                <p id={paceGroupLabelId} className="text-xs font-medium text-slate-500">
+                  参考配速档位（分钟/公里）
+                </p>
+                <div role="group" aria-labelledby={paceGroupLabelId} className="mt-2 flex flex-wrap gap-1.5">
+                  {PACE_TIERS.map((tier) => {
+                    const isSelected = tier.seconds === selectedPace;
+                    return (
+                      <button
+                        key={tier.seconds}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedPace(tier.seconds)}
+                        className={`relative inline-flex min-h-[44px] min-w-[2.75rem] items-center justify-center rounded-xl border px-2 text-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
+                          isSelected
+                            ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50'
+                        }`}
+                      >
+                        {isSelected ? (
+                          <Check className="absolute right-1 top-1 h-3 w-3" aria-hidden="true" />
+                        ) : null}
+                        {tier.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div aria-live="polite" className="mt-3 rounded-xl border border-sky-200 bg-white p-4">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div aria-live="polite" className="min-w-0 rounded-xl border border-sky-200 bg-white p-3.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <div className="min-w-0">
                     <p className="text-xs text-slate-500">参考配速</p>
                     <p className="text-lg font-bold leading-tight text-slate-800 tabular-nums">{selectedPaceLabel}</p>
@@ -265,13 +267,13 @@ export function AdvicePanel({ gear, hydration, paceImpact }: AdvicePanelProps) {
                   <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="text-xs text-slate-500">建议配速区间</p>
-                    <p className="text-2xl font-bold leading-tight tracking-tight text-sky-700 tabular-nums sm:text-3xl">
+                    <p className="text-2xl font-bold leading-tight tracking-tight text-sky-700 tabular-nums">
                       {adjusted.formattedRange}
                       <span className="ml-1.5 text-sm font-medium text-slate-500">min/km</span>
                     </p>
                   </div>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                   {slowdownActive
                     ? `按预计掉速 ${slowdownRangeText} 实时换算，建议用体感或心率辅助控速。`
                     : '当前热负荷无显著掉速，可按参考配速执行。'}

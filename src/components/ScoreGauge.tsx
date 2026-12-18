@@ -53,30 +53,33 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
   return (
     <section
       aria-label={`${cityName} 实时天气与跑步适宜度`}
-      className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"
+      className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"
     >
-      <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-            <span className="inline-flex min-w-0 items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden="true" />
-              <span className="max-w-[12rem] truncate font-medium text-slate-700" title={cityName}>
-                {cityName}
-              </span>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden="true" />
+            <span className="max-w-[12rem] truncate font-medium text-slate-700" title={cityName}>
+              {cityName}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{extractHHmm(current.time ?? '')} 实况</span>
-          </div>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{extractHHmm(current.time ?? '')} 实况</span>
+        </div>
+        <span className="text-xs font-semibold tracking-wide text-sky-600">实时跑况评估</span>
+      </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="grid flex-1 grid-cols-1 items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-8">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <WeatherIcon
               kind={weatherInfo.icon}
               isDay={current.isDay}
-              className={`h-14 w-14 shrink-0 ${current.isDay ? 'text-amber-500' : 'text-indigo-500'}`}
+              className={`h-16 w-16 shrink-0 ${current.isDay ? 'text-amber-500' : 'text-indigo-500'}`}
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-                <p className="text-5xl font-bold leading-none tracking-tight text-slate-900 tabular-nums">
+                <p className="text-5xl font-bold leading-none tracking-tight text-slate-900 tabular-nums sm:text-6xl">
                   {formatNumber(current.temperatureC, 0)}
                   <span className="ml-0.5 align-top text-xl font-semibold text-slate-500">°C</span>
                 </p>
@@ -84,7 +87,7 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
                   {weatherInfo.label}
                 </span>
               </div>
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600">
+              <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600">
                 <span>
                   体感{' '}
                   <strong className="font-semibold text-slate-900 tabular-nums">
@@ -140,7 +143,7 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
       </div>
 
       {factors.length > 0 ? (
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="border-t border-slate-100 pt-4">
           <ul className="flex flex-wrap gap-2" aria-label="关键影响因子">
             {factors.map((factor, index) => {
               const penalty = Number.isFinite(factor.penalty) ? Math.max(0, Math.round(factor.penalty)) : 0;
@@ -164,9 +167,17 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
             })}
           </ul>
           {penaltyDetails.length > 0 ? (
-            <div data-testid="factor-details" className="mt-2.5 space-y-1 text-xs leading-relaxed text-slate-600">
+            <div
+              data-testid="factor-details"
+              className={`mt-3 grid grid-cols-1 gap-2 text-xs leading-relaxed text-slate-600 ${
+                penaltyDetails.length > 1 ? 'sm:grid-cols-2' : ''
+              }`}
+            >
               {penaltyDetails.map((factor, index) => (
-                <p key={`${factor.category}-detail-${index}`} className="break-words">
+                <p
+                  key={`${factor.category}-detail-${index}`}
+                  className="break-words rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2"
+                >
                   <span className="font-medium text-slate-700">{factor.label}：</span>
                   {factor.detail}
                 </p>
@@ -175,7 +186,7 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
           ) : null}
         </div>
       ) : (
-        <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">暂无关键影响因子说明</p>
+        <p className="border-t border-slate-100 pt-4 text-xs text-slate-500">暂无关键影响因子说明</p>
       )}
     </section>
   );
