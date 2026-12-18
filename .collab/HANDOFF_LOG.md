@@ -130,3 +130,21 @@
   - `CurrentWeather.time` 输出为截断后的整点 `YYYY-MM-DDTHH:00`（正常情况下与 `hourly[idx].time` 相同）；若对齐小时被丢弃，按 SPEC §4.4.2 取首个 `>=` 或索引 0 并用该小时补全 current 的 `dewPointC` / `uvIndex` / `precipitationProbability`，`time` 仍是截断后的挂钟字符串。
   - SPEC 未规定处的实现选择：定位错误码不是 1/2/3 时回退「定位不可用，请检查设备定位服务后重试」；`getCurrentPosition` 同步抛错也回退同一文案；Geocoding 结果缺少 `id`/`name`/`latitude`/`longitude` 的条目不返回，缺 `country` 时映射为 `''`，`admin1`/`countryCode`/`timezone` 只在 API 提供非空字符串时写入；缓存校验还要求 `timezone`/`current.time` 等关键字段存在（缺失即忽略该缓存）。
   - 无新增依赖、未改 `package*.json`；未 push、未合并 `main`、未删除 worktree。
+
+---
+
+### [2026-12-18 13:54] T-002 · lead 复核 / 合闸 · DONE
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ b459731`（merge `task/t-002`；功能 `3e04686` + 状态 `e20d099`）
+- **完成内容**:
+  - 复核 diff：仅 `src/services/**` 与 `.collab`；lead 在 `D:\github\runcast-wt\t-002` 复跑三条门禁，worktree 与合并后的 main 均为 typecheck 0 / test **138 passed（4 files，format 14 + services 124）** / build PASS。
+  - 解决 `.collab/PROJECT_STATE.md` 与 `TASK_BOARD.md` 的并行合并冲突：保留 T-002 DONE，同时保留 T-003/T-004 已改派 `deepseek-flash` 的 Owner 信息；HANDOFF_LOG 保留 T-002 与 lead 条目。
+  - 记录 T-002 导出 API（供 T-005）：`fetchWeatherBundle` / `WeatherFetchError` / `searchCities` / `getCurrentPositionCity` / `loadFavorites` / `saveFavorites` / `loadLastCity` / `saveLastCity` / `readWeatherCache` / `writeWeatherCache` / `isWeatherCacheFresh` / `MAX_FAVORITES` / `WEATHER_CACHE_TTL_MS` / `STORAGE_KEYS`（详见 T-002 条目和 PROJECT_STATE）。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（138 passed / 4 files）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: 无（未改 docs/*、types/*、package*.json）
+- **留给下一棒的注意事项**:
+  - T-003（`src/engine/**`）与 T-004（`src/components/**`）仍在各自 worktree 并行；lead 将逐个复核/合并。
+  - T-005 必须使用 T-002 实际导出的 storage API（名称见上）以及 `fromStaleCache` / `airQualityAvailable` 状态；`searchCities` 已含 10s 超时/固定中文错误，`CityManager` 负责 300ms 防抖。
