@@ -148,3 +148,29 @@
 - **留给下一棒的注意事项**:
   - T-003（`src/engine/**`）与 T-004（`src/components/**`）仍在各自 worktree 并行；lead 将逐个复核/合并。
   - T-005 必须使用 T-002 实际导出的 storage API（名称见上）以及 `fromStaleCache` / `airQualityAvailable` 状态；`searchCities` 已含 10s 超时/固定中文错误，`CityManager` 负责 300ms 防抖。
+---
+
+### [2026-12-18 13:58] T-003 · DONE
+- **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
+- **分支 / 提交**: `task/t-003 @ 00d4d6a`（`src/engine/**` 源码 + 单测提交；本条交接与 `.collab` 状态同步紧随其后在同一分支再提交一次）
+- **完成内容**:
+  - `src/engine/runningScore.ts`：`calculateRunScore`（六维扣分、六因子排序、5 类安全硬熔断与封顶 20/22/25/25/28、safetyAlert 原文）、`evaluateDailyRunScore`（SPEC 5.7 固定映射：代表体感 = 体感高低温平均；windSpeedMaxKmh 兼作阵风；不计露点/AQI/UV；保留天气码与体感封顶）、`scoreToGrade(score) → { grade, gradeLabel }`（5.1 边界 85/70/55/35）。
+  - `src/engine/bestWindows.ts`：`findBestRunWindows`（空输入 `[]`；n=1 的 1 小时退化窗口；n≥2 仅 2 小时窗口 i=0..n-2；窗口分 `Math.round` 平均、任一小时 `safetyAlert` 非空 → `Math.min(avg, 25)`；avg/max 摘要；分数降序 → maxPrecipProb 升序 → startTime 升序；贪心互不重叠（起始索引差 ≥2）、最多 3 个）、`getDaylightPhase(isoLocalTime, daily)`（按日期匹配 daily，缺日/非法 → night，边界归后段）、`addOneHourIso`（手写挂钟 + 闰年进位，无 Date/时区依赖）、`DAYLIGHT_LABELS` / `getDaylightLabel`。
+  - `src/engine/gearAdvisor.ts`：6 个温区上装/下装/配件逐字文案；降水（`precipitationMm > 0 || precipitationProbability >= 50`）、大风（`windSpeedKmh >= 22 && apparentTemperatureC < 18`）、强 UV（`isDay && uvIndex >= 6`）、夜间叠加顺序；tip 含「开跑 10 分钟升温」+ 特殊天气提示。
+  - `src/engine/hydration.ts`：4 档补水（en dash U+2013 区间）、needElectrolytes 与说明；4 档 UV 等级标签与防晒提示（`!isDay || uvIndex < 3` → 低）。
+  - `src/engine/paceImpact.ts`：`calculatePaceImpact` 热负荷指数 1 位小数、30/38/44/50 边界、5 档 levelLabel / slowdownPctRange / advice 逐字；re-export `adjustPaceRange`、`formatPace`（来自 `@/utils/format`）。
+  - `src/engine/index.ts`：`evaluateRunOverview` 聚合 currentScore / next24Hours（对齐 current 所在小时并截取最多 24 条）/ bestWindows / allWindowsPoor（空集或最高分 < 45）/ gear / hydration / paceImpact / dailyAssessments；并 re-export 全部引擎 API。
+  - 单测（engine 6 个 suite，新增 275 条）：`runningScore.test.ts` 146 条（含 SPEC 5.9 G1–G4：score、grade、gradeLabel、safetyAlert 原文、六维 penalty 数值与排序）；`bestWindows.test.ts` 53；`hydration.test.ts` 26；`gearAdvisor.test.ts` 24；`paceImpact.test.ts` 16；`overview.test.ts` 10；`fixtures.ts` 为确定性数据工厂。
+- **变更文件**:
+  - 新建：`src/engine/runningScore.ts`、`src/engine/bestWindows.ts`、`src/engine/gearAdvisor.ts`、`src/engine/hydration.ts`、`src/engine/paceImpact.ts`、`src/engine/index.ts`
+  - 新建：`src/engine/__tests__/fixtures.ts`、`src/engine/__tests__/runningScore.test.ts`、`src/engine/__tests__/bestWindows.test.ts`、`src/engine/__tests__/gearAdvisor.test.ts`、`src/engine/__tests__/hydration.test.ts`、`src/engine/__tests__/paceImpact.test.ts`、`src/engine/__tests__/overview.test.ts`
+  - 修改：`.collab/TASK_BOARD.md`（仅 T-003 行：`IN_PROGRESS` → `DONE`）、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`（本条追加）
+- **验证结果**:
+  - `npm run typecheck`: PASS — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`: PASS — `vitest run`：`Test Files 7 passed (7)`、`Tests 289 passed (289)`（engine 275 + T-001 format 14），退出码 0
+  - `npm run build`: PASS — `✓ 2247 modules transformed`、`✓ built in 2.39s`，产出 `dist/index.html`（0.53 kB）、`dist/assets/index-BGpzioR5.css`（6.03 kB）、`dist/assets/index-dA1n8JFO.js`（146.60 kB），退出码 0
+- **契约偏差 / 新增 ADR**: 无（未改 `docs/`、`DECISIONS.md`、`PROTOCOL.md`、`DISPATCH_LOG.md`、`package*.json` 或 `src` 其他目录；未新增依赖）
+- **留给下一棒的注意事项**:
+  - SPEC 未定签名处的接口约定（供 T-005 / T-006 / 审查对齐）：`scoreToGrade(score: number): { grade; gradeLabel }`；`getDaylightPhase(isoLocalTime: string, daily: DailyWeather[]): DaylightPhase`；`addOneHourIso(isoLocalTime: string)` 亦从 `src/engine/index.ts` 导出；`engine/index.ts` 还 re-export `adjustPaceRange`、`formatPace`、`DAYLIGHT_LABELS`、`getDaylightLabel`。
+  - 已在单测锁定的解释口径（如后续要求不同请开 ADR / 返修）：① 多个安全条件同时命中时取 SPEC §5.2 列举顺序第一条（顺序即封顶 20→22→25→25→28 从紧到松，等价于取最小 cap），safetyAlert 为单条原文；② 降水为单一扣分项：有实况降水（天气码命中或 mm 阈值）时取最高档，仅「无实况降水且天气码未命中」时用降水概率档，不叠加；③ gear 大风条件的 `<18°C` 用主温度 `apparentTemperatureC`；④ 窗口 avg* 字段为未取整算术平均，仅窗口 score 做 Math.round；⑤ `next24Hours` 找不到 current 小时时按 SPEC §4.4 回退（首个 ≥ 当前小时前缀，否则索引 0）。
+  - 未 push、未合并 main、未删除 worktree；lead 复核 diff（仅 `src/engine/**` + `.collab` 三个状态文件）并复跑三条门禁后按 ADR-010 合入 `main`。
