@@ -270,3 +270,20 @@
   - 行为提示：首载失败且无数据 → `ErrorState`（唯一「重试」按钮 = `app-retry-button`，`error.message` 在独立 `<p>` 中可 `getByText`）；已有数据刷新失败 → 旧 dashboard 保留 + `refresh-error-banner`（唯一「重试」按钮 = `refresh-retry-button`），两种重试按钮不会同时出现；定位失败消息在 `locate-error-banner` 的 `<p>` 中（`getByText(message)` 精确匹配），点关闭后消失；stale 文案以「当前为缓存数据」开头；AQI 降级 banner 文案含「空气质量数据暂时不可用」且 `AirQualityCard` 自身显示「空气质量数据暂缺」；安全警示直接渲染 `currentScore.safetyAlert` 原文。`next24Hours=[]` 时 `HourlyTimeline` 显示自身「暂无逐时预报数据」空态，App 额外渲染 `selected-hour-empty`。切城时 cityKey 变化导致 `loading=true`、`bundle=null`，即使 effect 尚未运行也不会闪现旧城市数据；`selectedIndex` 在切城后读到的即 0。`refresh()` 在无数据时 `forceRefresh=false`，有数据时 `forceRefresh=true`，可用 mock 断言调用参数。
   - 遗留观察（非阻塞，越界未改）：真实浏览器请求默认 `/favicon.ico` 返回 404（`index.html` 无 favicon，属 T-001 Owned Files），如需彻底零控制台报错请 lead 决定是否补 favicon；jsdom 集成测试不受影响。
   - 本分支只在 worktree 内提交（`e581d36` + 本条状态同步提交），未 push、未合并 main、未删除 worktree；等待 lead 复核 diff（应仅 `src/hooks/**`、`src/App.tsx` 与 `.collab` 三文件）并复跑三条门禁后 `--no-ff` 合入；T-006 已改 READY，T-007 保持 BLOCKED。
+
+---
+
+### [2026-12-18 14:18] T-005 · lead 复核 / 合闸 · DONE
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ ae19fbe`（merge `task/t-005`；功能 `e581d36` + 状态 `86c00b0`）
+- **完成内容**:
+  - 复核 diff：仅 `src/hooks/**`、`src/App.tsx` 与 `.collab`；lead 在 `D:\github\runcast-wt\t-005` 复跑 typecheck 0 / test **470 passed（15 files）** / build PASS（2276 modules，CSS 28.50 kB / JS 256.64 kB）；`--no-ff` 合入 main（无冲突）后复跑同结果全绿。
+  - 更新 TASK_BOARD：T-006 READY（T-007 保持 BLOCKED，由 T-006 完成时解锁）；PROJECT_STATE 记录 T-005 合入；T-005 的 `data-testid` 清单与 hooks 接口已留给 T-006。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（470 passed / 15 files）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: 无
+- **留给下一棒的注意事项**:
+  - T-006 按 T-005 条目的测试提示：mock `@/services` 完整 8 个导出、`@/engine` 用真实实现、`render(<App />)` 不加 StrictMode；断言 console.error 无 key/act 警告。
+  - 已知非阻塞：真实浏览器默认 `/favicon.ico` 404（index.html 无声明）；可留作 P2，不阻塞功能。
