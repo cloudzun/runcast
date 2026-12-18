@@ -339,3 +339,20 @@
   - 复核 `src/__tests__/**` 仅新增 3 个文件、生产源码未改动；复跑三条门禁应为 typecheck 0 / test 17 files 505 passed / build PASS。
   - 重点审查上面 4 项遗留/非阻塞项并给出 P0/P1/P2 判定；尤其 PRD F6 的每日 UV/日出日落与 DESIGN/SPEC 的口径冲突、favicon 404、选中索引夹紧语义。
   - lead 最终验收：真实浏览器 375px / 1280px 无横向溢出、按钮可点与无障碍；如需真实网络冒烟可参考 T-005 的 Open-Meteo 实测记录。
+
+---
+
+### [2026-12-18 14:32] T-006 · lead 复核 / 合闸 · DONE
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ c410294`（merge `task/t-006`；测试 `0779cc1` + 状态 `42a2c91`）
+- **完成内容**:
+  - 复核 diff：仅新增 `src/__tests__/{fixtures.ts,App.integration.test.tsx,App.cities.integration.test.tsx}` 与 `.collab` 状态文件；生产源码零改动；lead 在 `D:\github\runcast-wt\t-006` 与合并后的 main 复跑 typecheck 0 / test **505 passed（17 files，470 + integration 35）** / build PASS。
+  - `--no-ff` 无冲突合入 main（`c410294`）；TASK_BOARD 的 T-007 已 READY；PROJECT_STATE 记录 T-006 复核结果。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（505 passed / 17 files）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: 无（生产代码与契约均未改）
+- **留给下一棒的注意事项**:
+  - T-007（只读独立审查）由 lead 派发给不同模型 `claude-sonnet-5.5`（仅审查不写码）；只写 `.collab/REVIEW_REPORT.md` + 状态文件，不改源码；P0/P1 用 TASK_BOARD 的 T-008 返修项。
+  - 已知非阻塞观察交给 T-007 判定：PRD F6 每日 UV/日出日落与 SPEC §6/DESIGN 列口径差、favicon 404、选中索引夹紧语义、AC-08 真实浏览器测量待 lead。

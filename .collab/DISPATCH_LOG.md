@@ -16,8 +16,8 @@
 | 2 | T-003 算法引擎 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-carbon 400，见 E-004） | `task/t-003` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `00d4d6a` + `b898d4e` | DONE（lead 复核，已合入 `ba3e990`） |
 | 2 | T-004 UI 组件库 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-neon 400，见 E-005） | `task/t-004` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `100c947` + `a6213c9` | DONE（lead 复核，已合入 `3a34e69`） |
 | 3 | T-005 应用总装 | DSH subagent / deepseek-official/deepseek-flash | `task/t-005` | `51743e7`（claim） | 2026-12-18 14:05 | `e581d36` + `86c00b0` | DONE（lead 复核，已合入 `ae19fbe`） |
-| 4 | T-006 集成测试 | DSH subagent / deepseek-official/deepseek-flash | `task/t-006` | `ae19fbe` + 后续 docs/claim 提交 | 2026-12-18 14:20 | 待填 | IN_PROGRESS |
-| 5 | T-007 独立审查 | 待定 | `task/t-007` | 待填 | 待填 | 待填 | BLOCKED |
+| 4 | T-006 集成测试 | DSH subagent / deepseek-official/deepseek-flash | `task/t-006` | `98b206c` | 2026-12-18 14:20 | `0779cc1` + `42a2c91` | DONE（lead 复核，已合入 `c410294`） |
+| 5 | T-007 独立审查（只读） | DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5（审查非写码；不同于编码模型） | `task/t-007` | `c410294` + 后续 docs/claim 提交 | 2026-12-18 14:36 | 待填 | IN_PROGRESS |
 
 ## 2. 合闸记录（lead 复跑门禁后才算 DONE）
 
@@ -29,6 +29,7 @@
 | 3 | `ba3e990` | `task/t-003` | typecheck 0 / test **413 passed（10 files，format 14 + services 124 + engine 275）** / build PASS（worktree 与 main 一致） | 2026-12-18 13:58 | lead 复核 diff（仅 `src/engine/**` + `.collab`）后 `--no-ff` 合入；冲突由 lead 手工合并：HANDOFF_LOG 追加 T-003 块，PROJECT_STATE/TASK_BOARD 更新 T-003 DONE，保留 T-002 记录；合入后 main 门禁全绿（worktree 为 7 files / 289 tests，合并后累计 10 files / 413 tests） |
 | 4 | `3a34e69` | `task/t-004` | typecheck 0 / test **446 passed（13 files，format 14 + services 124 + engine 275 + components 33）** / build PASS（worktree 47 passed / 4 files，合入后累计 446 / 13 files） | 2026-12-18 14:03 | lead 复核 diff（仅 `src/components/**` + `.collab`）后 `--no-ff` 合入；冲突由 lead 手工合并：HANDOFF_LOG 追加 T-004 块，TASK_BOARD 更新 T-004 DONE + T-005 READY，PROJECT_STATE 记录 Wave 1 全部合入；合入后 main 门禁全绿 |
 | 5 | `ae19fbe` | `task/t-005` | typecheck 0 / test **470 passed（15 files，446 + hooks 24）** / build PASS（2276 modules，CSS 28.50 kB / JS 256.64 kB） | 2026-12-18 14:18 | lead 复核 diff（仅 `src/hooks/**`、`src/App.tsx` + `.collab`）后 `--no-ff` 合入（无冲突）；main 复跑同结果全绿；T-006 READY |
+| 6 | `c410294` | `task/t-006` | typecheck 0 / test **505 passed（17 files，470 + integration 35）** / build PASS | 2026-12-18 14:32 | lead 复核 diff（仅 `src/__tests__/**` + `.collab`）后 `--no-ff` 合入（无冲突）；生产源码零改动；main 复跑同结果全绿；T-007 READY |
 
 ## 3. 异常与返修
 
