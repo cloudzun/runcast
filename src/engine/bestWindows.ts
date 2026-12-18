@@ -40,11 +40,13 @@ function hhmmToMinutes(value: string): number | null {
 /**
  * 根据 `isoLocalTime` 的日期与时分、匹配 `daily` 中同日期条目的 sunrise/sunset 判定光线阶段。
  *
- * 规则（边界值归后一段）：
- * - [sunrise - 30min, 09:30) → morning
- * - [09:30, sunset - 60min) → daytime
- * - [sunset - 60min, sunset + 45min) → evening
- * - 其余 → night
+ * 规则（边界值归后一段，ADR-014 兼容高纬度日出晚于 09:30）：
+ * - morningStart = sunrise - 30min，dayStart = Math.max(09:30, sunrise)
+ * - eveningStart = sunset - 60min，eveningEnd = sunset + 45min
+ * - < morningStart 或 >= eveningEnd → night
+ * - [eveningStart, eveningEnd) → evening
+ * - [morningStart, dayStart) → morning
+ * - [dayStart, eveningStart) → daytime
  * - 找不到同日期条目（或 sunrise/sunset 无法解析）→ night
  */
 export function getDaylightPhase(isoLocalTime: string, daily: DailyWeather[]): DaylightPhase {
@@ -59,14 +61,14 @@ export function getDaylightPhase(isoLocalTime: string, daily: DailyWeather[]): D
   if (sunrise === null || sunset === null || minutes === null) return 'night';
 
   const morningStart = sunrise - 30;
-  const dayStart = 9 * 60 + 30; // 09:30
+  const dayStart = Math.max(9 * 60 + 30, sunrise);
   const eveningStart = sunset - 60;
   const eveningEnd = sunset + 45;
 
-  if (minutes >= morningStart && minutes < dayStart) return 'morning';
-  if (minutes >= dayStart && minutes < eveningStart) return 'daytime';
-  if (minutes >= eveningStart && minutes < eveningEnd) return 'evening';
-  return 'night';
+  if (minutes < morningStart || minutes >= eveningEnd) return 'night';
+  if (minutes >= eveningStart) return 'evening';
+  if (minutes < dayStart) return 'morning';
+  return 'daytime';
 }
 
 const ISO_LOCAL_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
@@ -237,6 +239,10 @@ export function findBestRunWindows(
     candidates.push(buildCandidate(next24Hours, [0], daily));
   } else {
     for (let i = 0; i < n - 1; i += 1) {
+      // ADR-014 / P2-3：仅连续小时配对为 2 小时窗口，跳过因缺失小时导致的跨空洞组合。
+      if (next24Hours[i + 1].hour.time !== addOneHourIso(next24Hours[i].hour.time)) {
+        continue;
+      }
       candidates.push(buildCandidate(next24Hours, [i, i + 1], daily));
     }
   }

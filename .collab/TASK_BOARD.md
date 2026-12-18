@@ -37,7 +37,7 @@
 | `T-006` | 集成测试、响应式与边界场景打磨 | Wave 3 | `DONE` | `T-005` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 14:29` |
 | `T-007` | 独立模型 Code Review & Spec 合规审计 | Wave 3 | `DONE` | `T-006` | `DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5` | `2026-12-18 14:50` |
 | `T-008` | 返修：PRD F6 每日摘要补「最大 UV、日出日落」（P1-1） | Wave 4 | `DONE` | `T-007` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 14:52` |
-| `T-009` | 可选：P2 打包（favicon、风向角度、选中小时按时间保存等） | Wave 4 | `READY` | `T-007`（建议在 `T-008` 之后） | `-` | `2026-12-18 14:50` |
+| `T-009` | 完整收尾：P2 打包（T-007 7 条 + 原架构师复审 6 条）与契约/日志对齐 | Wave 4 | `DONE` | `T-007, T-008` | `Original Architect (Antigravity / Gemini)` | `2026-12-18 15:39` |
 
 > 状态枚举：`READY`（前置满足可认领）｜`IN_PROGRESS`（已锁定开发中）｜`DONE`（已完成并通过门禁）｜`BLOCKED`（前置未完或遇阻塞）
 
@@ -187,4 +187,4 @@
   6. P2-6：CityManager 焦点陷阱 / `isWeatherCacheFresh` 增 `age >= 0` / 触控面积 44px / 详情条 `aria-live` 等。
 - **验收**：对被采纳的每一项补单测/断言；三条门禁全绿；不得改 `package*.json`、不新增依赖。
 
-> **lead 处置（2026-12-18 14:56）**：本次交付不派发 T-009，保持 `READY` 作为非阻塞 backlog；7 条 P2 记录于 `.collab/REVIEW_REPORT.md` 与 `.collab/ACCEPTANCE.md`。T-001 ~ T-008 均已 DONE；最终验收 PASS。
+> **原架构师完整收尾（2026-12-18 15:39，ADR-014）**：经用户确认，已完成 `T-009`（T-007 全部 7 条 P2 + `.collab/ARCHITECT_REVIEW.md` 新发现的 6 条 P2，共 13 条全部关闭），`npm run typecheck` / `npm run test`（**18 files / 528 tests passed**）/ `npm run build` 全绿，真实浏览器四视口复验 0 报错且收藏刷新持久化实测通过。`T-001 ~ T-009` 全部 `DONE`。

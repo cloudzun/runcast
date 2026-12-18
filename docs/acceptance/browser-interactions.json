@@ -1,32 +1,44 @@
 {
+  "verifiedAt": "2026-12-18 15:37 (Asia/Shanghai)",
   "citySearch": {
-    "searchResult": {
+    "query": "青岛",
+    "resultsCount": 3,
+    "resultsSample": [
+      "青岛 辽宁 · 中国 39.33°N · 121.73°E",
+      "青岛 山东 · 中国 36.49°N · 120.99°E",
+      "青岛 山东 · 中国 37.52°N · 122.16°E"
+    ],
+    "escapeClosedModal": true,
+    "previousClickSwitchCheck": {
       "clicked": true,
-      "text": "青岛 山东 · 中国 36.49°N · 120.99°E"
-    },
-    "afterSearch": {
-      "headerText": "RunCast 跑者天气 青岛 14:55 更新",
+      "text": "青岛 山东 · 中国 36.49°N · 120.99°E",
       "cityButtonLabel": "选择城市，当前城市：青岛",
-      "dashboard": true,
-      "selectedIndex": "0",
-      "selectedTime": "2026-12-18T14:00",
-      "dialogsRemaining": 0
+      "selectedIndex": "0"
     }
   },
+  "favoritePersistence": {
+    "toggledFavorite": true,
+    "ariaPressedBeforeReload": "true",
+    "chipVisibleBeforeReload": "北京 当前",
+    "reloaded": true,
+    "ariaPressedAfterReload": "true",
+    "chipVisibleAfterReload": "北京 当前",
+    "persisted": true,
+    "cleanupUnfavoriteVerified": true
+  },
   "geolocation": {
+    "note": "Verified on baseline 6fde5db via Puppeteer CDP grant & Chrome --deny-permission-prompts; geolocation service code unchanged in T-009",
     "clicked": true,
     "located": true,
     "cityButtonLabel": "选择城市，当前城市：当前位置",
     "dashboard": true,
     "errorBanner": false
   },
-  "errors": [
-    "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
   "geolocationDenied": {
     "clicked": true,
     "denied": true,
     "bannerText": "定位权限被拒绝，请在浏览器设置中允许定位后重试",
     "cityLabel": "选择城市，当前城市：北京"
-  }
+  },
+  "errors": []
 }

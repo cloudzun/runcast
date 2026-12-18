@@ -543,7 +543,7 @@ describe('AC-04 穿衣、补水、电解质与防晒建议', () => {
       electrolyteBadge: '电解质按需补充',
       uvLabel: '中等',
       sunNote: '建议涂抹轻薄防汗防晒霜或戴帽。',
-      tipKeyword: '开跑约 10 分钟后身体会明显升温',
+      tipKeyword: '出门前 5 分钟感到微凉属正常',
     },
     {
       name: '舒适 18°C',
@@ -566,7 +566,7 @@ describe('AC-04 穿衣、补水、电解质与防晒建议', () => {
       electrolyteBadge: '电解质按需补充',
       uvLabel: '中等',
       sunNote: '建议涂抹轻薄防汗防晒霜或戴帽。',
-      tipKeyword: '开跑约 10 分钟后身体会明显升温',
+      tipKeyword: '出门前 5 分钟感到微凉属正常',
     },
     {
       name: '炎热 30°C（高湿强 UV）',
@@ -1119,6 +1119,7 @@ describe('逐时选中边界', () => {
     let detail = screen.getByTestId('selected-hour-detail');
     expect(detail).toHaveAttribute('data-selected-index', '0');
     expect(detail).toHaveAttribute('data-selected-time', `${BASE_DATE}T00:00`);
+    expect(detail.querySelector('[aria-live="polite"]')).not.toBeNull();
 
     // Hour 03:00 — night, cool: gear / hydration / heat all come from the real engine.
     fireEvent.click(buttons[3]);
@@ -1217,7 +1218,7 @@ describe('逐时选中边界', () => {
     );
   });
 
-  it('clamps the displayed selected hour when a refreshed bundle has fewer hours', async () => {
+  it('falls back to index 0 when the selected clock hour is missing after refresh (ADR-014 / P2-2)', async () => {
     const initial = makeBundle();
     fetchMock.mockResolvedValueOnce(initial);
     render(<App />);
@@ -1225,21 +1226,88 @@ describe('逐时选中边界', () => {
 
     fireEvent.click(getHourButtons()[20]);
     expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '20');
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute(
+      'data-selected-time',
+      `${BASE_DATE}T20:00`,
+    );
 
     const shortBundle = makeBundle({ hourly: makeHourlySeries(undefined, 3) });
     fetchMock.mockResolvedValueOnce(shortBundle);
     fireEvent.click(screen.getByRole('button', { name: '刷新天气' }));
 
     await waitFor(() => expect(getHourButtons()).toHaveLength(3));
-    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '2');
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '0');
     expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute(
       'data-selected-time',
-      `${BASE_DATE}T02:00`,
+      `${BASE_DATE}T00:00`,
     );
-    const clampedButtons = getHourButtons();
-    expect(clampedButtons).toHaveLength(3);
-    expect(clampedButtons[2]).toHaveAttribute('aria-pressed', 'true');
-    expect(clampedButtons[0]).toHaveAttribute('aria-pressed', 'false');
+    const shortButtons = getHourButtons();
+    expect(shortButtons).toHaveLength(3);
+    expect(shortButtons[0]).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('weather-dashboard')).toBeInTheDocument();
+  });
+
+  it('keeps tracking the same clock hour when a refresh advances next24Hours by 1 hour (P2-2)', async () => {
+    const initial = makeBundle();
+    fetchMock.mockResolvedValueOnce(initial);
+    render(<App />);
+    await screen.findByTestId('weather-dashboard');
+
+    // Click 03:00 (index 3 in 00:00..23:00).
+    fireEvent.click(getHourButtons()[3]);
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '3');
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute(
+      'data-selected-time',
+      `${BASE_DATE}T03:00`,
+    );
+
+    // Refresh advances current time to 01:00; 03:00 is now at index 2.
+    const shiftedHourly = makeHourlySeries(undefined, 25).slice(1);
+    const shiftedBundle = makeBundle({
+      current: { ...initial.current, time: `${BASE_DATE}T01:00` },
+      hourly: shiftedHourly,
+    });
+    fetchMock.mockResolvedValueOnce(shiftedBundle);
+    fireEvent.click(screen.getByRole('button', { name: '刷新天气' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '2'),
+    );
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute(
+      'data-selected-time',
+      `${BASE_DATE}T03:00`,
+    );
+  });
+
+  it('does not rebound to a stale selected hour after switching A → B → A (P2-2)', async () => {
+    const beijingBundle = makeBundle();
+    const shanghaiBundle = makeBundle({ city: { ...DEFAULT_CITY, id: 'preset:shanghai', name: '上海' } });
+    fetchMock
+      .mockResolvedValueOnce(beijingBundle)
+      .mockResolvedValueOnce(shanghaiBundle)
+      .mockResolvedValueOnce(beijingBundle);
+
+    render(<App />);
+    await screen.findByTestId('weather-dashboard');
+
+    // Select hour 5 in Beijing.
+    fireEvent.click(getHourButtons()[5]);
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '5');
+
+    // Switch to Shanghai via preset city modal.
+    fireEvent.click(screen.getByRole('button', { name: /选择城市/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /上海/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    // Switch back to Beijing without clicking any hour in Shanghai.
+    fireEvent.click(screen.getByRole('button', { name: /选择城市/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /北京/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute('data-selected-index', '0');
+    expect(screen.getByTestId('selected-hour-detail')).toHaveAttribute(
+      'data-selected-time',
+      `${BASE_DATE}T00:00`,
+    );
   });
 });

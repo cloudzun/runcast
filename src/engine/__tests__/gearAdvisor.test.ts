@@ -231,11 +231,13 @@ describe('recommendGear 叠加配件规则 (SPEC §5.4)', () => {
 });
 
 describe('recommendGear headline / tip 与纯度', () => {
-  it('headline 取整后的体感温度，tip 固定包含开跑 10 分钟升温提醒', () => {
+  it('headline 取整后的体感温度，tip 固定包含开跑 10 分钟升温与出门微凉提醒（PRD F4）', () => {
     const gear = recommendGear(makeHourly({ apparentTemperatureC: 20.4 }));
     expect(gear.headline).toContain('20°C');
     expect(gear.headline.length).toBeGreaterThan(0);
     expect(gear.tip).toContain('10 分钟');
+    expect(gear.tip).toContain('微凉');
+    expect(gear.tip).not.toContain('多穿一层');
 
     const plain = recommendGear(makeHourly({ apparentTemperatureC: 20 }));
     expect(plain.tip).not.toContain('路面湿滑');

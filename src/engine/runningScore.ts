@@ -300,7 +300,7 @@ function airQualityFactor(airQuality: AirQualityPoint | null): FactorDraft {
     severity = 'warning';
   } else if (usAqi <= 150) {
     penalty = 25;
-    detail = `US AQI ${formatNumber(usAqi)}，轻度污染，建议降低强度`;
+    detail = `US AQI ${formatNumber(usAqi)}，轻度敏感，建议降低强度`;
     severity = 'warning';
   } else if (usAqi <= 200) {
     penalty = 45;

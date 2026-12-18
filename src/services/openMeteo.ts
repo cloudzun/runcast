@@ -310,13 +310,12 @@ function parseForecast(payload: unknown): ParsedForecast | null {
 
   if (hourly.length === 0 || daily.length === 0) return null;
 
-  // ---- Align current.time (truncated to the hour) with the filtered hourly rows.
+  // ---- Align current.time (truncated to the hour) with the filtered hourly rows (SPEC §4.4.2 / ADR-014).
   const hourPrefix = `${currentTime.slice(0, 13)}:00`;
   let index = hourly.findIndex((hour) => hour.time === hourPrefix);
   if (index === -1) index = hourly.findIndex((hour) => hour.time >= hourPrefix);
   if (index === -1) index = 0;
   const alignedHour = hourly[index];
-  if (alignedHour === undefined) return null;
 
   const currentBase: Omit<CurrentWeather, 'airQuality'> = {
     time: hourPrefix,

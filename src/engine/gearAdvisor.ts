@@ -64,7 +64,7 @@ export function recommendGear(current: CurrentWeather | HourlyWeather): GearReco
   }
 
   const tipParts = [
-    '开跑约 10 分钟后身体会明显升温，出门时可比体感温度多穿一层，热身后及时减衣或拉开拉链。',
+    '穿衣建议按开跑约 10 分钟身体升温后的体感给出，出门前 5 分钟感到微凉属正常，避免穿得过厚导致热身后闷汗。',
   ];
   if (hasPrecipitation) {
     tipParts.push('有降水，路面湿滑，建议选择防滑跑鞋并避开积水路段。');

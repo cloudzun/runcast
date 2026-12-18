@@ -67,3 +67,17 @@ export function formatWindDirection(deg: number): string {
 export function extractHHmm(isoLocalTime: string): string {
   return isoLocalTime.length >= 16 ? isoLocalTime.slice(11, 16) : TIME_PLACEHOLDER;
 }
+
+/** 全应用统一 4 档紫外线等级标签（SPEC §5.5 / ADR-014）。 */
+export type UvLevelLabel = '低' | '中等' | '高' | '极高';
+
+/**
+ * 紫外线指数 → 4 档中文等级（SPEC §5.5 / ADR-014）：
+ * `< 3` 低、`3–5.9` 中等、`6–7.9` 高、`>= 8` 极高；非有限数回退 `'低'`。
+ */
+export function getUvLevelLabel(uvIndex: number): UvLevelLabel {
+  if (!Number.isFinite(uvIndex) || uvIndex < 3) return '低';
+  if (uvIndex < 6) return '中等';
+  if (uvIndex < 8) return '高';
+  return '极高';
+}

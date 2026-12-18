@@ -2,10 +2,12 @@ import type { City, WeatherBundle } from '@/types';
 import {
   MAX_FAVORITES,
   STORAGE_KEYS,
+  WEATHER_CACHE_PRUNE_AGE_MS,
   WEATHER_CACHE_TTL_MS,
   isWeatherCacheFresh,
   loadFavorites,
   loadLastCity,
+  pruneExpiredWeatherCache,
   readWeatherCache,
   saveFavorites,
   saveLastCity,
@@ -399,7 +401,7 @@ describe('weather cache', () => {
     expect(localStorage.getItem(key)).toBeNull();
   });
 
-  it('reports freshness using a strict 10 minute TTL boundary', () => {
+  it('reports freshness using a strict 10 minute TTL boundary and guards clock rollback', () => {
     const entry = { savedAt: 1_000_000, bundle: makeBundle() };
 
     expect(isWeatherCacheFresh(entry, 1_000_000)).toBe(true);
@@ -407,6 +409,32 @@ describe('weather cache', () => {
     // Exactly 600,000 ms old → expired.
     expect(isWeatherCacheFresh(entry, 1_000_000 + 600_000)).toBe(false);
     expect(isWeatherCacheFresh(entry, 1_000_000 + 600_001)).toBe(false);
+    // Clock rolled backwards (now < savedAt) → expired rather than permanently fresh.
+    expect(isWeatherCacheFresh(entry, 999_999)).toBe(false);
+  });
+
+  it('prunes >24h stale and damaged weather caches on write while preserving recent stale entries and favorites', () => {
+    const now = 1_800_000_000_000;
+    const veryOldStamp = now - WEATHER_CACHE_PRUNE_AGE_MS - 1_000;
+    const recentStaleStamp = now - 2 * 60 * 60 * 1000; // 2 hours old (stale, <24h)
+
+    saveFavorites([beijing]);
+    saveLastCity(beijing);
+    localStorage.setItem(weatherCacheKey('old:city'), JSON.stringify({ savedAt: veryOldStamp, bundle: makeBundle({ fetchedAt: veryOldStamp }) }));
+    localStorage.setItem(weatherCacheKey('broken:city'), '{not-json');
+    localStorage.setItem(weatherCacheKey('recent:city'), JSON.stringify({ savedAt: recentStaleStamp, bundle: makeBundle({ fetchedAt: recentStaleStamp }) }));
+
+    expect(writeWeatherCache(tokyo.id, makeBundle({ city: tokyo, fetchedAt: now }), now)).toBe(true);
+
+    // >24h and damaged weather caches are removed.
+    expect(localStorage.getItem(weatherCacheKey('old:city'))).toBeNull();
+    expect(localStorage.getItem(weatherCacheKey('broken:city'))).toBeNull();
+    // Recent stale cache (<24h), newly written cache, favorites, and last city remain intact.
+    expect(readWeatherCache('recent:city')?.savedAt).toBe(recentStaleStamp);
+    expect(readWeatherCache(tokyo.id)?.savedAt).toBe(now);
+    expect(loadFavorites()).toEqual([beijing]);
+    expect(loadLastCity()).toEqual(beijing);
+    expect(pruneExpiredWeatherCache(now)).toBe(0);
   });
 
   it('defaults the freshness clock to Date.now()', () => {

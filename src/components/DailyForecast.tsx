@@ -1,7 +1,7 @@
 import { CalendarDays, CloudOff, Droplet, SunMedium, Sunrise, Wind } from 'lucide-react';
 import type { DailyRunAssessment } from '@/types';
 import { getWeatherInfo } from '@/constants';
-import { extractHHmm } from '@/utils/format';
+import { extractHHmm, getUvLevelLabel, type UvLevelLabel } from '@/utils/format';
 import { GradeBadge } from './ui/GradeBadge';
 import { WeatherIcon } from './ui/WeatherIcon';
 import { formatNumber } from './ui/helpers';
@@ -21,18 +21,8 @@ const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周�
 const DESKTOP_ROW_GRID =
   'md:grid md:grid-cols-[4rem_minmax(0,1fr)_6rem_4.75rem_5.25rem_6rem_minmax(5rem,5.5rem)] lg:grid-cols-[5.5rem_minmax(0,1fr)_6.5rem_5rem_5.5rem_6.5rem_minmax(6.5rem,9rem)] md:items-center md:gap-3';
 
-type DailyUvLevel = '低' | '中等' | '高' | '极高';
-
-/** 每日最大 UV 的文字等级（SPEC §5.5 的 UV 阈值；每日最大值与 isDay 无关）。 */
-function getDailyUvLevel(uvIndexMax: number): DailyUvLevel {
-  if (uvIndexMax >= 8) return '极高';
-  if (uvIndexMax >= 6) return '高';
-  if (uvIndexMax >= 3) return '中等';
-  return '低';
-}
-
 /** 复用既有语义色板（DESIGN §2），且等级文字始终可见，不只靠颜色区分。 */
-const UV_LEVEL_CLASS: Record<DailyUvLevel, string> = {
+const UV_LEVEL_CLASS: Record<UvLevelLabel, string> = {
   低: 'text-emerald-600',
   中等: 'text-amber-600',
   高: 'text-orange-600',
@@ -123,7 +113,7 @@ export function DailyForecast({ days }: DailyForecastProps) {
       ) : (
         <div className="mt-4">
           <div
-            className={`hidden border-b border-slate-100 pb-2 text-xs font-medium text-slate-400 ${DESKTOP_ROW_GRID}`}
+            className={`hidden border-b border-slate-100 pb-2 text-xs font-medium text-slate-500 ${DESKTOP_ROW_GRID}`}
             aria-hidden="true"
           >
             <span>日期</span>
@@ -162,7 +152,7 @@ export function DailyForecast({ days }: DailyForecastProps) {
                 : '温度数据暂缺';
               const uvFinite = Number.isFinite(day.uvIndexMax);
               const uvValue = uvFinite ? formatNumber(day.uvIndexMax, 1) : '--';
-              const uvLevel = uvFinite ? getDailyUvLevel(day.uvIndexMax) : null;
+              const uvLevel = uvFinite ? getUvLevelLabel(day.uvIndexMax) : null;
               const sunriseText = formatSunTime(day.sunrise);
               const sunsetText = formatSunTime(day.sunset);
               const daylightText = `${sunriseText}–${sunsetText}`;
@@ -258,7 +248,7 @@ export function DailyForecast({ days }: DailyForecastProps) {
                             </span>
                           </>
                         ) : (
-                          <span className="text-xs text-slate-400">温度暂缺</span>
+                          <span className="text-xs text-slate-500">温度暂缺</span>
                         )}
                       </div>
                     </div>

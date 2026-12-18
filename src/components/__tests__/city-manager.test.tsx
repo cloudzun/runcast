@@ -349,4 +349,24 @@ describe('CityManager debounced search', () => {
     expect(screen.queryByRole('list', { name: '城市搜索结果' })).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('traps Tab / Shift+Tab focus inside the search dialog and uses 44px touch targets for header actions', () => {
+    setup();
+    expect(screen.getByRole('button', { name: '定位当前位置' })).toHaveClass('h-11', 'w-11');
+    expect(screen.getByRole('button', { name: '刷新天气' })).toHaveClass('h-11', 'w-11');
+
+    openSearch();
+    const dialog = screen.getByRole('dialog');
+    const closeButton = within(dialog).getByRole('button', { name: '关闭城市搜索' });
+    const allButtons = within(dialog).getAllByRole('button');
+    const lastButton = allButtons[allButtons.length - 1];
+
+    lastButton.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(closeButton);
+
+    closeButton.focus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(lastButton);
+  });
 });

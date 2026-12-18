@@ -167,3 +167,17 @@
   - 桌面（`md:`）保持表格行并新增列/信息；1024px 不得横向溢出；手机卡片行用 `flex-wrap` 追加，不得只在桌面显示；`tabular-nums`，辅助文字不小于 `text-xs`，`aria-hidden` 表头同步更新。
   - 同步修订 `docs/DESIGN.md` §3 第四屏列清单，并在 `docs/SPEC.md` 第 6 节边界归属补一条说明（Props 不变）。
 - **影响**：T-008 的 Owned Files 为 `src/components/DailyForecast.tsx`、`src/components/__tests__/timeline-daily.test.tsx`（必要时 `fixtures.ts`）、`src/__tests__/App.integration.test.tsx`（仅增补 daily 区断言）；验收见 TASK_BOARD T-008 与 REVIEW_REPORT P1-1。
+
+---
+
+### ADR-014：T-009 与原架构师复审 P2 收尾契约对齐
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策人**：Original Architect（Antigravity / Gemini）
+- **背景**：原架构师独立复审（`.collab/ARCHITECT_REVIEW.md`）结论为 `通过`，同时识别出 6 条非阻塞 P2 级优化项（含 `gearAdvisor` 文案反转、UV 4/5 档双口径、`SPEC 4.5.2` vs `4.4.2` 措辞冲突、高纬度日出边界、`useWeatherData` 缓存意图与协作日志时间戳漂移）；用户确认将 T-007 遗留的 `T-009`（7 条 P2）与本次 6 条 P2 一并完成完整收尾。
+- **决定**：
+  1. **Forecast 当前小时对齐与缓存安全（`SPEC 4.5.2` / `4.5.3`）**：4.5.2 统一按 4.4.2 兜底对齐（仅过滤后 `hourly`/`daily` 为空判无效）；`isWeatherCacheFresh` 增加时钟回拨保护 `0 <= now - savedAt < 600_000`；写入新缓存前清理超过 24 小时或损坏的旧天气缓存条目，保护 `localStorage` 配额并保留 24 小时内过期缓存用于离线回退。
+  2. **窗口连续性与高纬度日出边界（`SPEC 5.3`）**：2 小时窗口候选校验 `h[i+1].time === addOneHourIso(h[i].time)`，跳过因缺小时导致的不连续配对；光线阶段判定改为先判 `night`（`< sunrise - 30min` 或 `>= sunset + 45min`），再判 `evening`、`morning`（`dayStart = Math.max(09:30, sunrise)`）、`daytime`，消除高纬度冬季日出晚于 `09:30` 时的区间反转。
+  3. **全应用统一 UV 4 档分级与 AQI 101–150 术语（`SPEC 5.5` / `5.6`）**：在 `src/utils/format.ts` 新增公共函数 `getUvLevelLabel(uvIndex)`（`<3 低 / <6 中等 / <8 高 / >=8 极高`），供 `WeatherMetricsGrid`、`DailyForecast` 与 `hydration.ts` 共用；引擎 `runningScore.ts` 的 US AQI 101–150 因子说明统一使用「轻度敏感」，与 PRD F5 和 `AirQualityCard` 保持一致。
+  4. **交互与无障碍收尾**：`App.tsx` 选中小时改按 `{ cityId, time }` 保存并在切换城市时清空（消除 A→B→A 回弹与刷新错位），选中小时详情条增加 `aria-live="polite"`；`ScoreGauge` 直接展示前 1–2 个扣分因子的中文 `detail` 方便触屏阅读；`WeatherMetricsGrid` 风向补充角度（`方位 · N°`）；`CityManager` 增加弹窗键盘焦点陷阱与 `44×44px` 触控目标，`index.html` 增加内联 SVG favicon 消除 404。
+- **影响**：无破坏性 Props 或外部类型变更，不新增第三方依赖，全面关闭 T-007 与原架构师复审的全部 13 条 P2。

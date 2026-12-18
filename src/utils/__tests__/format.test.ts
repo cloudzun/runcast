@@ -1,4 +1,4 @@
-import { adjustPaceRange, extractHHmm, formatPace, formatWindDirection } from '../format';
+import { adjustPaceRange, extractHHmm, formatPace, formatWindDirection, getUvLevelLabel } from '../format';
 
 describe('formatPace (SPEC §5.6)', () => {
   it('formats whole seconds as m:ss', () => {
@@ -132,5 +132,24 @@ describe('extractHHmm (SPEC §5.6 / ADR-003)', () => {
     expect(extractHHmm('2026-12-18')).toBe('--:--');
     expect(extractHHmm('2026-12-18T07:3')).toBe('--:--');
     expect(extractHHmm('not-a-time')).toBe('--:--');
+  });
+});
+
+describe('getUvLevelLabel (SPEC §5.5 / ADR-014)', () => {
+  it('maps UV index to the unified 4-tier Chinese scale', () => {
+    expect(getUvLevelLabel(0)).toBe('低');
+    expect(getUvLevelLabel(2.9)).toBe('低');
+    expect(getUvLevelLabel(3)).toBe('中等');
+    expect(getUvLevelLabel(5.9)).toBe('中等');
+    expect(getUvLevelLabel(6)).toBe('高');
+    expect(getUvLevelLabel(7.9)).toBe('高');
+    expect(getUvLevelLabel(8)).toBe('极高');
+    expect(getUvLevelLabel(9.5)).toBe('极高');
+    expect(getUvLevelLabel(12)).toBe('极高');
+  });
+
+  it('falls back to 低 for non-finite values', () => {
+    expect(getUvLevelLabel(Number.NaN)).toBe('低');
+    expect(getUvLevelLabel(Number.POSITIVE_INFINITY)).toBe('低');
   });
 });

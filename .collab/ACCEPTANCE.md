@@ -1,9 +1,9 @@
 # RunCast — Lead 最终验收记录（ACCEPTANCE）
 
-- **验收时间**：2026-12-18 14:53 ~ 14:56（Asia/Shanghai）
-- **验收人**：`RunCast Lead / DSH`
-- **最终代码基线**：`main @ 6fde5db`（T-008 合并；之后仅文档/验收记录提交）
-- **结论**：**PASS（可交付 MVP）** — T-007 的 1 条 P1 已由 T-008 修复并经 lead 复核；0 条 P0；7 条 P2 不阻塞，已记录并由 T-009（可选，暂缓）跟踪。
+- **验收时间**：2026-12-18 14:53 ~ 14:56（Lead 首次验收）；2026-12-18 15:25 ~ 15:39（原架构师复审 + T-009 完整收尾复验）
+- **验收人**：`RunCast Lead / DSH` & `Original Architect (Antigravity / Gemini)`
+- **最终代码基线**：`main`（T-009 完整收尾提交；在 `6fde5db` 基础上关闭全部 13 条 P2）
+- **结论**：**PASS（完整收尾版）** — T-007 的 1 条 P1 已由 T-008 关闭；T-007 的 7 条 P2 与原架构师复审的 6 条 P2 已在 T-009 全部关闭；0 P0 / 0 P1 / 0 遗留 P2。
 
 ---
 
@@ -12,8 +12,8 @@
 | 命令 | 结果 |
 | :--- | :--- |
 | `npm run typecheck`（`tsc -b --noEmit`） | **PASS**，0 errors，退出码 0 |
-| `npm run test`（`vitest run`） | **PASS**，**17 files / 517 tests passed**（T-008 后：505 + daily 12） |
-| `npm run build`（`tsc -b && vite build`） | **PASS**，2276 modules；`dist/index.html` 0.53 kB、`dist/assets/index-CXk-SJAq.css` 28.77 kB、`dist/assets/index-CME06Ilc.js` 258.30 kB |
+| `npm run test`（`vitest run`） | **PASS**，**18 files / 528 tests passed**（T-008 后 517 + T-009 新增 11，含真实 services 端到端接缝测试） |
+| `npm run build`（`tsc -b && vite build`） | **PASS**，2276 modules；`dist/index.html` 0.90 kB、`dist/assets/index-DrvnRDby.css` 28.97 kB、`dist/assets/index-Mhvifa8e.js` 260.13 kB |
 
 > 三条命令在 T-008 worktree 与合并后的 main 上均由 lead 实际复跑；`.collab/` 与文档后续提交不改代码。最终验收文档提交后再复跑一次，结果记入 HANDOFF_LOG。
 
@@ -23,7 +23,7 @@
 | :--- | :--- | :--- |
 | T-007 独立审查（`claude-sonnet-5.5`，只读） | 已完成并入 main（`3002165`） | 结论 `CHANGES_REQUESTED`：P0=0、P1=1、P2=7；完整 `.collab/REVIEW_REPORT.md` |
 | P1-1 PRD F6 每日摘要缺「最大 UV、日出日落」 | **已修复** | T-008（`8f9f4f4` + `17aca21`，merge `6fde5db`）：`DailyForecast` 每行新增最大 UV（数值 + 低/中等/高/极高文字）与日出–日落（`07:30–16:51`，en dash）；桌面/移动均可见；Props/类型/engine/services 未改；新增 12 条断言，517 tests 全绿 |
-| P2 ×7（favicon 404、选中小时索引语义、空洞窗口、风向角度、因子触屏详情/AQI 命名、a11y/缓存健壮性、测试局限） | **未处置（非阻塞）** | 详见 `.collab/REVIEW_REPORT.md` P2-1 ~ P2-7；lead 决定本次不派发 `T-009` 可选 P2 打包（保持 `READY` 作为 backlog） |
+| P2 ×7（T-007）+ P2 ×6（原架构师复审） | **已全部修复（T-009）** | 见 ADR-014、`.collab/ARCHITECT_REVIEW.md` 与 `HANDOFF_LOG.md` T-009：内联 SVG favicon（0 404）、选中小时按 `{cityId,time}` 防回弹、连续 2 小时候选与高纬度日出边界、风向角度、触屏可见因子详情与 AQI 101–150 统一「轻度敏感」、穿衣提示恢复「出门微凉」、UV 统一 4 档、弹窗焦点陷阱 + 44px 触控 + `aria-live="polite"`、缓存时钟回拨保护与 >24h 清理、端到端接缝测试 |
 
 > 文档对齐：ADR-013 已补，`docs/DESIGN.md` §3 第四屏与 `docs/SPEC.md` §6 边界归属已同步（Props 不变，但明确要求展示每日最大 UV 与日出–日落）。
 
@@ -74,10 +74,14 @@
 - `docs/acceptance/browser-metrics.json`（四档宽度指标 + 交互 + console 摘要）
 - `docs/acceptance/browser-interactions.json`（青岛搜索、真实定位成功/拒绝、console）
 
-## 4. 未纳入本次交付 / 已知非阻塞
+## 4. T-009 收尾后真实浏览器补充复验（2026-12-18 15:37）
 
-1. T-009 可选 P2 打包未派发（7 条 P2 见 REVIEW_REPORT）：favicon 404、选中小时按时间保存、丢弃中间小时窗口空洞、风向角度展示、因子详情触屏可见与 AQI 命名统一、弹窗焦点陷阱/触控面积/缓存时钟回拨等、端到端接缝测试。全部非阻塞。
-2. README 状态与最终 HANDOFF 已由 lead 收尾更新（见同提交）。
-3. 真实屏幕阅读器实际播报未人工验证；aria 属性经 T-007 代码审阅与集成断言。
+- **环境**：`npx vite preview --host 127.0.0.1 --port 4173 --strictPort`（生产构建产物 `dist/`）+ 真实 Open-Meteo 接口。
+- **实测结果**（详见更新后的 `docs/acceptance/browser-metrics.json` 与 `browser-interactions.json`）：
+  1. 首屏 dashboard 耗时 **2557 ms**（≤ 3s 目标）；**`consoleErrors: 0`、`pageErrors: 0`、`failedRequests: 0`**（`/favicon.ico` 404 已彻底消除）。
+  2. 顶栏图标按钮（定位/收藏/刷新）均为 **44×44px**；Hero `factor-details` 直接展示主要扣分中文说明（含「轻度敏感」）；穿衣提示显示「出门前 5 分钟感到微凉属正常」；风向显示 `西风 · 278° · 阵风 20 km/h`。
+  3. 收藏切换 + `location.reload()` 刷新持久化 + 取消收藏清理闭环实测通过；青岛搜索 3 项结果 + Escape 关闭弹窗通过；逐时点击 `0 -> 1` 与 `aria-live="polite"` 验证通过；`4:30` 配速切换通过。
+  4. `1280×900`、`1024×900`、`768×900`、`375×812` 四视口均无横向溢出，7 日预报全部展示 UV 与日出–日落。
+- **说明**：真实屏幕阅读器语音播报未人工验证，aria 属性与焦点陷阱已由单元测试 + 集成测试 + DOM 检查覆盖。
 
-**最终验收签署**：`RunCast Lead / DSH` — 2026-12-18
+**最终验收签署**：`RunCast Lead / DSH` & `Original Architect (Antigravity / Gemini)` — 2026-12-18

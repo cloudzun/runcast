@@ -391,6 +391,16 @@ describe('calculateRunScore 空气质量与臭氧扣分 (SPEC §5.2 第 5 条)',
     expect(factor?.penalty).toBe(8);
     expect(factor?.detail).toContain('臭氧偏高，易刺激呼吸道');
   });
+
+  it('US AQI 101–150 因子说明与 PRD F5 / AirQualityCard 统一使用「轻度敏感」', () => {
+    const result = calculateRunScore(
+      makeHourly({ airQuality: makeAirQuality({ usAqi: 125 }) }),
+    );
+    const factor = result.factors.find((entry) => entry.category === 'airQuality');
+    expect(factor?.penalty).toBe(25);
+    expect(factor?.detail).toContain('轻度敏感');
+    expect(factor?.detail).not.toContain('轻度污染');
+  });
 });
 
 describe('calculateRunScore 紫外线扣分 (SPEC §5.2 第 6 条)', () => {

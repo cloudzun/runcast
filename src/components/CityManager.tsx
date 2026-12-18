@@ -35,10 +35,13 @@ const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_MIN_LENGTH = 2;
 
 const ICON_BUTTON_CLASS =
-  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 const DIALOG_ICON_BUTTON_CLASS =
-  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2';
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function formatUpdatedLabel(lastUpdatedAt: number | null): string {
   if (lastUpdatedAt == null || !Number.isFinite(lastUpdatedAt) || lastUpdatedAt <= 0) return '尚未更新';
@@ -87,6 +90,7 @@ export function CityManager({
 
   const dialogTitleId = useId();
   const searchInputId = useId();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
@@ -175,13 +179,31 @@ export function CityManager({
     wasOpenRef.current = isOpen;
   }, [isOpen]);
 
-  // Escape 关闭弹窗（监听 document，焦点在弹窗任意控件内时都能生效）。
+  // Escape 关闭弹窗 + Tab 焦点陷阱（监听 document，防止焦点穿出模态框）。
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         closeDialog();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
@@ -228,7 +250,7 @@ export function CityManager({
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
                 aria-label={`选择城市，当前城市：${currentCity.name}`}
-                className="inline-flex h-9 min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 sm:max-w-[14rem]"
+                className="inline-flex h-11 min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 sm:max-w-[14rem]"
               >
                 <MapPin className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
                 <span className="max-w-[5rem] truncate sm:max-w-[9rem]">{currentCity.name}</span>
@@ -330,6 +352,7 @@ export function CityManager({
           onClick={handleOverlayClick}
         >
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={dialogTitleId}
@@ -417,7 +440,7 @@ export function CityManager({
                                 {region || '地区未知'}
                               </span>
                             </span>
-                            <span className="mt-1 block break-words text-xs text-slate-400 tabular-nums">
+                            <span className="mt-1 block break-words text-xs text-slate-500 tabular-nums">
                               {formatCoordinate(city.latitude, 'N', 'S')} ·{' '}
                               {formatCoordinate(city.longitude, 'E', 'W')}
                             </span>
@@ -445,7 +468,7 @@ export function CityManager({
               <div className="mt-4 border-t border-slate-100 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xs font-semibold tracking-wide text-slate-500">热门城市</h3>
-                  <span className="text-xs text-slate-400">点击即可切换</span>
+                  <span className="text-xs text-slate-500">点击即可切换</span>
                 </div>
                 <ul className="mt-2.5 flex flex-wrap gap-2" aria-label="热门城市快捷选择">
                   {hotCities.map((city, index) => {

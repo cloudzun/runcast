@@ -411,11 +411,11 @@ export interface RunOverview {
    - `current` 中 `temperature_2m`、`apparent_temperature`、`relative_humidity_2m`、`precipitation`、`weather_code`、`wind_speed_10m`、`wind_direction_10m`、`wind_gusts_10m`、`is_day` 任一缺失/`null` → 整个 Forecast 响应视为无效，走 4.5.3 的失败路径。
    - 逐时数组：以 `time` 对齐各数组。核心字段 `temperature_2m`、`apparent_temperature`、`relative_humidity_2m`、`dew_point_2m`、`wind_speed_10m`、`wind_direction_10m`、`weather_code`、`is_day` 任一为 `null` → **丢弃该小时**；辅助字段 `precipitation`、`precipitation_probability`、`wind_gusts_10m`、`uv_index` 为 `null` 时按 `0` 映射。
    - 每日数组：核心字段 `weather_code`、`temperature_2m_max`、`temperature_2m_min`、`apparent_temperature_max`、`apparent_temperature_min`、`sunrise`、`sunset` 任一为 `null` → **丢弃该日**；辅助字段 `uv_index_max`、`precipitation_sum`、`precipitation_probability_max`、`wind_speed_10m_max` 为 `null` 时按 `0` 映射。
-   - 不得补造缺失的小时/日记录，结果可少于 7 日。若过滤后 `hourly` 为空、`daily` 为空，或找不到可对齐的当前小时，则视为 Forecast 响应无效。`is_day` 的 0/1 映射为 boolean；`CurrentWeather` 的 `dewPointC`、`uvIndex`、`precipitationProbability` 取对齐小时的值（已按上述缺省规则为 number）。`WeatherBundle.timezone` 取 Forecast 响应 `timezone`。
+   - 不得补造缺失的小时/日记录，结果可少于 7 日。若过滤后 `hourly` 为空或 `daily` 为空，则视为 Forecast 响应无效；当前小时按 4.4 第 2 条规则对齐与回退。`is_day` 的 0/1 映射为 boolean；`CurrentWeather` 的 `dewPointC`、`uvIndex`、`precipitationProbability` 取对齐小时的值（已按上述缺省规则为 number）。`WeatherBundle.timezone` 取 Forecast 响应 `timezone`。
 
 3. **缓存与失败回退**
-   - 未强制刷新且 `Date.now() - savedAt < 600_000` → 直接返回缓存 bundle（`fromStaleCache: false`）。
-   - 网络成功 → `fromStaleCache: false`、`fetchedAt = Date.now()`，写入 `{ savedAt: fetchedAt, bundle }`。
+   - 未强制刷新且 `0 <= Date.now() - savedAt < 600_000`（含时钟回拨保护：`age < 0` 视为过期） → 直接返回缓存 bundle（`fromStaleCache: false`）。
+   - 网络成功 → `fromStaleCache: false`、`fetchedAt = Date.now()`，写入 `{ savedAt: fetchedAt, bundle }`；写入前清理超过 24 小时（`86_400_000 ms`）或已损坏的旧天气缓存条目，避免长期挤占 `localStorage` 配额（24 小时内的过期缓存继续保留，供离线回退）。
    - Forecast 失败（网络 / HTTP 非 2xx / 超时 / 无效响应）时，只要该城市存在可解析的缓存（包括已过期，或 forceRefresh 之前的未过期缓存）→ 返回 `{ ...cached.bundle, fromStaleCache: true }`（保留原 `fetchedAt`，**不写回缓存**）；否则抛出 `WeatherFetchError`（中文 message，含城市名与失败原因摘要）。
    - AQ 失败但 Forecast 成功 → 正常返回并写缓存：`airQualityAvailable: false`、所有 `airQuality: null`、`fromStaleCache: false`。
    - 缓存 JSON 损坏或关键字段缺失 → 忽略该项（视为无缓存），不得抛出未捕获异常。
@@ -505,19 +505,19 @@ export interface RunOverview {
 ### 5.3 未来 24 小时最佳开跑窗口：`findBestRunWindows(next24Hours, daily)`
 - 签名：`findBestRunWindows(next24Hours: HourlyRunAssessment[], daily: DailyWeather[]): BestRunWindow[]`。`next24Hours` 由 `evaluateRunOverview` 从 `bundle.current.time` 所在小时起向后截取最多 24 条；本函数按传入顺序处理。
 - **候选窗口**：
-  - 长度 `n >= 2`：只生成 **2 小时窗口**，起始索引 `i = 0..n-2`，覆盖 `h[i]`、`h[i+1]`。
+  - 长度 `n >= 2`：只生成连续 2 小时窗口，起始索引 `i = 0..n-2` 且需满足 `h[i+1].time === addOneHourIso(h[i].time)`（ADR-014：若中间小时被 4.5.2 丢弃导致不连续，跳过该候选对，避免拼出跨 3+ 小时的伪 2 小时窗口）。
   - 长度 `n === 1`：唯一候选为 1 小时退化窗口（`startTime = h[0].time`）。
   - 长度 `n === 0`：返回 `[]`。
 - **窗口评分**：2 小时窗口 = `Math.round((h[i].scoreResult.score + h[i+1].scoreResult.score) / 2)`；1 小时退化窗口 = 该小时分数。窗口内任一小时 `safetyAlert !== null` → 窗口最终分 `Math.min(窗口分, 25)`。
 - **起止时间**：`startTime = h[i].time`；`endTime = addOneHourIso(h[i+1].time)`；1 小时退化窗口 `endTime = addOneHourIso(h[0].time)`。`addOneHourIso` 按 `YYYY-MM-DDTHH:mm` 挂钟做跨日进位（如 23:00 → 次日 00:00），不得受浏览器时区影响。
 - **窗口摘要字段**：`avgTempC`、`avgApparentTempC`、`avgWindSpeedKmh` = 窗口内各小时对应字段的算术平均；`maxPrecipProb` = 窗口内 `precipitationProbability` 最大值；`maxUsAqi` = 窗口内非 null `usAqi` 的最大值（全部为 null 时取 null）；`reason` 为一句中文推荐理由（文案自由）；`score` / `grade` / `gradeLabel` 由最终分按 5.1 得出。
 - **排序与挑选**：按最终分降序；同分先比 `maxPrecipProb` 升序，再比 `startTime` 升序（更早优先）。按排序贪心挑选最多 **3 个**互不重叠的窗口：若候选起始索引与已选任一窗口起始索引之差 `< 2` 则视为重叠并跳过。
-- **光线阶段判定（`daylightPhase`）**：取 `startTime` 的日期前缀（`YYYY-MM-DD`）在 `daily` 中找 `date` 相同的条目，用其 `sunrise`/`sunset` 的 `HH:mm` 与 `startTime` 的 `HH:mm` 比较；若找不到对应日条目则判为 `night`。规则：
-  - `sunrise - 30min` 至 `09:30`：`morning`（`"晨跑 · 日出光线"`）
-  - `09:30` 至 `sunset - 60min`：`daytime`（`"白天"`）
-  - `sunset - 60min` 至 `sunset + 45min`：`evening`（`"傍晚 · 日落前后"`）
-  - 其余时段：`night`（`"夜跑 · 建议反光装备"`）
-  - 边界值归后一段（例如恰好 `09:30` → `daytime`，恰好 `sunrise - 30min` → `morning`）。`HourlyRunAssessment.daylightPhase` 对每个小时按同一规则用该小时 `time` 判定。
+- **光线阶段判定（`daylightPhase`）**：取 `startTime` 的日期前缀（`YYYY-MM-DD`）在 `daily` 中找 `date` 相同的条目，用其 `sunrise`/`sunset` 的 `HH:mm` 与 `startTime` 的 `HH:mm` 比较；若找不到对应日条目则判为 `night`。记 `morningStart = sunrise - 30min`、`dayStart = Math.max(09:30, sunrise)`、`eveningStart = sunset - 60min`、`eveningEnd = sunset + 45min`（ADR-014：高纬度日出晚于 `09:30` 时，日出前 30 分钟以前一律归 `night`，避免黑夜误判为白天）：
+  - `< morningStart` 或 `>= eveningEnd`：`night`（`"夜跑 · 建议反光装备"`）
+  - `[eveningStart, eveningEnd)`：`evening`（`"傍晚 · 日落前后"`）
+  - `[morningStart, dayStart)`：`morning`（`"晨跑 · 日出光线"`）
+  - `[dayStart, eveningStart)`：`daytime`（`"白天"`）
+  - 边界值归后一段（例如常规日出下恰好 `09:30` → `daytime`，恰好 `sunrise - 30min` → `morning`）。`HourlyRunAssessment.daylightPhase` 对每个小时按同一规则用该小时 `time` 判定。
 - **`allWindowsPoor`**：`bestWindows.length === 0 || bestWindows[0].score < 45` → `true`（由 `evaluateRunOverview` 写入）。
 
 ### 5.4 智能穿衣建议：`recommendGear(current)`
@@ -542,7 +542,7 @@ export interface RunOverview {
   - `temperatureC >= 22` 或 `dewPointC >= 16`：`450–650 ml/小时`，`needElectrolytes: true`（超过 60 分钟长距离建议补充电解质）
   - `temperatureC >= 12`：`300–500 ml/小时`，`needElectrolytes: false`（超过 75 分钟长跑再补电解质）
   - `< 12°C`：`200–350 ml/小时`，`needElectrolytes: false`（低温口渴感钝化，跑超 1 小时仍需小口规律补水）
-- **UV 防晒**：
+- **UV 防晒**（全应用统一 4 档分级，由 `src/utils/format.ts` 导出 `getUvLevelLabel(uvIndex)` 供组件与建议模块共用，ADR-014）：
   - `!isDay || uvIndex < 3`：`低`（无需防晒）
   - `3 <= uvIndex < 6`：`中等`（建议涂抹轻薄防汗防晒霜或戴帽）
   - `6 <= uvIndex < 8`：`高`（建议 SPF50+ 运动防汗防晒霜 + 遮阳帽 + 墨镜）
@@ -566,6 +566,7 @@ export interface RunOverview {
   export function formatPace(secondsPerKm: number): string; // 例：330 -> "5:30"
   export function formatWindDirection(deg: number): string;  // 例：0 -> "北风", 90 -> "东风"
   export function extractHHmm(isoLocalTime: string): string; // 例："2026-12-18T07:32" -> "07:32"
+  export function getUvLevelLabel(uvIndex: number): '低' | '中等' | '高' | '极高'; // 全应用统一 4 档 UV 等级（ADR-014）
   ```
 - **格式化函数精确口径（ADR-008，T-001 实现、全项目共用）**：
   - `formatPace(secondsPerKm)`：非有限或 `<= 0` 返回 `'--:--'`；否则 `total = Math.round(secondsPerKm)`，返回 `` `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}` ``（即 `330` → `"5:30"`）。

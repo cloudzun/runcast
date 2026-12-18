@@ -143,6 +143,13 @@ describe('ScoreGauge', () => {
     expect(within(factorList).getByText('−6')).toBeInTheDocument();
     expect(within(factorList).queryByText('空气优')).not.toBeInTheDocument();
     expect(factorList.querySelectorAll('svg')).toHaveLength(0);
+
+    // Visible penalty details for touchscreen readability (P2-5).
+    const detailBox = screen.getByTestId('factor-details');
+    expect(detailBox).toHaveTextContent('风速偏大：');
+    expect(detailBox).toHaveTextContent('风速 20 km/h，逆风路段注意阻力');
+    expect(detailBox).toHaveTextContent('露点偏高：');
+    expect(detailBox).not.toHaveTextContent('体感舒适：');
   });
 
   it('handles missing todayDaily, unknown weather code, invalid time, empty factors and out-of-range scores', () => {
@@ -468,9 +475,11 @@ describe('WeatherMetricsGrid', () => {
     expect(screen.getByText('风速/阵风/风向')).toBeInTheDocument();
     expect(screen.getByText('18 km/h')).toBeInTheDocument();
     expect(screen.getByText('东风')).toBeInTheDocument();
+    expect(screen.getByText(/90°/)).toBeInTheDocument();
     expect(screen.getByText(/阵风 31 km\/h/)).toBeInTheDocument();
     expect(screen.getByText('紫外线 UV')).toBeInTheDocument();
     expect(screen.getByText('7.2')).toBeInTheDocument();
+    expect(screen.getByText('高 · 注意防晒')).toBeInTheDocument();
     expect(screen.getByText('降水概率')).toBeInTheDocument();
     expect(screen.getByText('65%')).toBeInTheDocument();
     expect(screen.getByText('降水量 1.4 mm')).toBeInTheDocument();
@@ -501,5 +510,17 @@ describe('WeatherMetricsGrid', () => {
     expect(screen.getAllByText('数据暂缺')).toHaveLength(3);
     expect(screen.getAllByText('东北风')).toHaveLength(1);
     expect(screen.getAllByText(/—/).length).toBeGreaterThan(0);
+  });
+
+  it('aligns UV hint with the unified 4-tier SPEC §5.5 scale (UV 9.0 → 极高)', () => {
+    render(
+      <WeatherMetricsGrid
+        current={makeCurrent({ uvIndex: 9.0, windDirectionDeg: 352 })}
+        todayDaily={sampleDaily}
+      />,
+    );
+    expect(screen.getByText('极高 · 避免正午暴晒')).toBeInTheDocument();
+    expect(screen.getByText('北风')).toBeInTheDocument();
+    expect(screen.getByText(/352°/)).toBeInTheDocument();
   });
 });

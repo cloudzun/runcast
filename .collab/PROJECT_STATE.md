@@ -3,9 +3,9 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`DONE — lead 最终验收 PASS（2026-12-18 14:56）；T-001 ~ T-008 全部完成并合入 main；README / ACCEPTANCE / HANDOFF 已收尾；T-009 可选 P2 暂缓（非阻塞 backlog）`
-- **最后更新时间**：`2026-12-18 14:56`
-- **最后更新者**：`RunCast Lead / DSH`
+- **当前阶段**：`DONE — 原架构师独立复审通过 + T-009 完整收尾完成（2026-12-18 15:39）；T-001 ~ T-009 全部 DONE，0 P0 / 0 P1 / 0 遗留 P2`
+- **最后更新时间**：`2026-12-18 15:39`
+- **最后更新者**：`Original Architect (Antigravity / Gemini)`
 
 ---
 
@@ -19,7 +19,7 @@
 | Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
 | Wave 2 · 应用集成 | `T-005` | **DONE** | Owner `deepseek-flash`；`src/hooks/**` + `src/App.tsx`；交付 `e581d36` + `86c00b0`；lead 复核三条门禁通过后合入 main（merge `ae19fbe`，无冲突）；main 合并后 15 files / 470 tests 全绿 |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **DONE（结论 CHANGES_REQUESTED）** | T-006 `task/t-006 @ 0779cc1`（merge `c410294`）；T-007 `task/t-007 @ b322224`（merge `3002165`）只读审查，P0=0 / P1=1 / P2=7，报告 `.collab/REVIEW_REPORT.md` |
-| Wave 4 · 审查返修 | `T-008`（必须）/ `T-009`（可选） | **T-008 DONE（P1-1 已修复）；T-009 READY 暂缓** | T-008 `task/t-008 @ 8f9f4f4`（+ `17aca21`，merge `6fde5db`）补 `DailyForecast` 每日最大 UV 与日出–日落；main 517 passed / 17 files、typecheck/build 全绿；T-007 的 7 条 P2 非阻塞，T-009 可选打包未纳入本次交付（lead 暂缓，记入 backlog） |
+| Wave 4 · 审查返修与收尾 | `T-008`（P1-1）/ `T-009`（P2 打包） | **全部 DONE** | T-008（merge `6fde5db`）关闭 P1-1；原架构师复审（`.collab/ARCHITECT_REVIEW.md`）结论 `通过`；随后完成 `T-009`（ADR-014），关闭 T-007 7 条 P2 + 复审 6 条 P2，main **18 files / 528 tests passed**、0 浏览器控制台报错 |
 
 ---
 
@@ -57,6 +57,12 @@
   - 实现：`DailyForecast` 每行新增「当日最大 UV（数值最多 1 位小数 + 低/中等/高/极高文字，阈值 `<3` / `3–<6` / `6–<8` / `>=8`，不依赖 `isDay`）+ 日出–日落（`extractHHmm`，en dash U+2013，缺失/非法逐项 `--:--`）」；桌面 md+ 新增第 6 列「紫外线 / 日照」（`aria-hidden` 表头同步为 7 列，md/lg 两套 `grid-cols` 收窄列宽），手机端卡片在既有 `flex-wrap` 信息行追加（`md:contents` 拆入桌面网格）；`tabular-nums`、`text-xs`、UV 等级文字复用 DESIGN §2 语义色且不只靠颜色。
   - **真实浏览器布局实测（临时 `npm run dev -- --port 5196 --strictPort --host 127.0.0.1`，Chrome DevTools 视口模拟 + 真实 Open-Meteo 数据渲染 7 行；测后已停 dev server 并关闭标签页）**：375 / 768 / 1024 / 1280px 均 `document.documentElement.scrollWidth === clientWidth`（375: 360=360；768: 753=753；1024: 1009=1009；1280: 1265=1265，差值来自 15px 纵向滚动条）；1024px 列宽 `88px | 247.2px(1fr) | 104px | 80px | 88px | 104px | 144px`，新增 UV 文本 79px / 日照文本 87px 均 < 104px 列宽；768px 列宽 `64px | 95.2px(1fr) | 96px | 76px | 84px | 96px | 88px`，无溢出、无可见截断；375px 手机行 flex-wrap 分三行（降水+风 / UV+日照 / 温度条），新增两组均可见（79px + 12px + 115px）；`sr-only` 文本不占宽。
 
+- **原架构师独立复审与 T-009 完整收尾（2026-12-18 15:25 ~ 15:39，ADR-014）**：
+  - `npm run typecheck`：**PASS** — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`：**PASS** — `Test Files 18 passed (18)`、`Tests 528 passed (528)`（既有 517 + 新增 11 条，含 `src/__tests__/App.seam.integration.test.tsx` 真实 services + mock fetch 端到端接缝测试、A→B→A 选时重置、时钟回拨/旧缓存清理、高纬度日出边界、焦点陷阱、风向角度与 4 档 UV 统一断言）
+  - `npm run build`：**PASS** — `✓ 2276 modules transformed`、`✓ built in 2.40s`；`dist/index.html`（0.90 kB）、`dist/assets/index-DrvnRDby.css`（28.97 kB）、`dist/assets/index-Mhvifa8e.js`（260.13 kB）
+  - 真实浏览器复验（`vite preview` `http://127.0.0.1:4173/` + 真实 Open-Meteo）：首屏 dashboard `2557 ms`，**`consoleErrors: 0` / `pageErrors: 0` / `failedRequests: 0`**（`/favicon.ico` 404 已消除）；顶栏按钮均 `44×44px`；收藏→刷新持久化与取消收藏实测通过；`1280/1024/768/375` 四视口无横向溢出且 7 日 UV/日照完整可见。
+
 ---
 
 ## 3. 当前阻塞项 / 已知风险
@@ -92,6 +98,5 @@
 
 ## 4. 下一步推荐动作（交付后）
 
-- 本次交付完成：T-001 ~ T-008 全部 DONE 并合入 main；独立审查 P1-1 已修复；最终验收 PASS（`.collab/ACCEPTANCE.md`）；517 tests 全绿；四档宽度真实浏览器实测通过。当前无阻塞项。
-- T-009（可选 P2 打包：favicon 404、风向角度、选中小时按时间保存、空洞窗口、a11y/缓存健壮性、测试补强）保持 READY 但本次未派发（lead 暂缓，非阻塞 backlog；详见 REVIEW_REPORT P2-1~P2-7）。
-- 如继续 T-009：按 ADR-010 建独立 worktree、先认领后改；新会话先读 `.collab/ACCEPTANCE.md`、`.collab/REVIEW_REPORT.md` 与 README 的「新会话启动提示词」，不要在 main 直接改。
+- 项目已完成最终封版收尾：`T-001 ~ T-009` 全部 `DONE`，原架构师复审 `通过`，`0 P0 / 0 P1 / 0 遗留 P2`，**18 files / 528 tests passed**，真实浏览器 0 报错且四视口验证通过。当前无阻塞项与待办项。
+- 如后续启动 v1.1 新特性开发，先读 `.collab/ARCHITECT_REVIEW.md`、`.collab/ACCEPTANCE.md` 与 `docs/SPEC.md` 确认最新契约（含 ADR-014）。

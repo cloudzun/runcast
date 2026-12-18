@@ -437,12 +437,50 @@ describe('getDaylightPhase / 光线标签 (SPEC §5.3)', () => {
     const windows = findBestRunWindows(
       [
         assessment('2026-12-18T06:50', {}, { score: 80 }),
-        assessment('2026-12-18T07:00', {}, { score: 80 }),
+        assessment('2026-12-18T07:50', {}, { score: 80 }),
       ],
       day,
     );
     // 测试工厂故意把 assessment.daylightPhase 预填为 night；窗口仍应判定为 morning。
     expect(windows[0].daylightPhase).toBe('morning');
     expect(windows[0].daylightLabel).toBe('晨跑 · 日出光线');
+  });
+
+  it('跳过因缺失小时导致的非连续配对，不生成跨空洞的伪 2 小时窗口（ADR-014 / P2-3）', () => {
+    // 04:00、05:00 缺失时，03:00 与 06:00 不连续应跳过，仅 06:00–08:00 合法。
+    const withGap = [
+      assessment('2026-12-18T03:00', {}, { score: 95 }),
+      assessment('2026-12-18T06:00', {}, { score: 80 }),
+      assessment('2026-12-18T07:00', {}, { score: 82 }),
+    ];
+    const windows = findBestRunWindows(withGap, day);
+    expect(windows).toHaveLength(1);
+    expect(windows[0].startTime).toBe('2026-12-18T06:00');
+    expect(windows[0].endTime).toBe('2026-12-18T08:00');
+
+    // 全部小时均不连续时返回空数组。
+    const allDisjoint = [
+      assessment('2026-12-18T03:00', {}, { score: 95 }),
+      assessment('2026-12-18T06:00', {}, { score: 90 }),
+    ];
+    expect(findBestRunWindows(allDisjoint, day)).toEqual([]);
+  });
+
+  it('高纬度冬季日出晚于 09:30 时，日出前 30 分钟以前归 night，无区间反转（ADR-014）', () => {
+    const highLatDay = [
+      makeDaily({
+        date: '2026-12-18',
+        sunrise: '2026-12-18T10:15',
+        sunset: '2026-12-18T15:00',
+      }),
+    ];
+    expect(getDaylightPhase('2026-12-18T09:30', highLatDay)).toBe('night');
+    expect(getDaylightPhase('2026-12-18T09:44', highLatDay)).toBe('night');
+    expect(getDaylightPhase('2026-12-18T09:45', highLatDay)).toBe('morning');
+    expect(getDaylightPhase('2026-12-18T10:14', highLatDay)).toBe('morning');
+    expect(getDaylightPhase('2026-12-18T10:15', highLatDay)).toBe('daytime');
+    expect(getDaylightPhase('2026-12-18T13:59', highLatDay)).toBe('daytime');
+    expect(getDaylightPhase('2026-12-18T14:00', highLatDay)).toBe('evening');
+    expect(getDaylightPhase('2026-12-18T15:45', highLatDay)).toBe('night');
   });
 });

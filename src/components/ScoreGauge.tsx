@@ -44,6 +44,9 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
   const gradeLabel = scoreResult.gradeLabel?.trim() || gradeStyle.label;
   const summary = scoreResult.summary?.trim() || '暂无评分总结';
   const factors = Array.isArray(scoreResult.factors) ? scoreResult.factors.slice(0, MAX_FACTORS) : [];
+  const penaltyDetails = factors
+    .filter((factor) => Number.isFinite(factor.penalty) && factor.penalty > 0 && factor.detail?.trim())
+    .slice(0, 2);
   const dashOffset = RING_CIRCUMFERENCE * (1 - score / 100);
   const cityName = city.name?.trim() || '当前城市';
 
@@ -96,7 +99,7 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
                     </strong>
                   </span>
                 ) : (
-                  <span className="text-slate-400">今日高低温暂缺</span>
+                  <span className="text-slate-500">今日高低温暂缺</span>
                 )}
               </p>
             </div>
@@ -128,7 +131,7 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
               <span className="text-4xl font-bold leading-none tracking-tight text-slate-900 tabular-nums sm:text-[2.75rem]">
                 {score}
               </span>
-              <span className="mt-1 text-xs text-slate-400 tabular-nums">/ 100 分</span>
+              <span className="mt-1 text-xs text-slate-500 tabular-nums">/ 100 分</span>
             </div>
           </div>
           <GradeBadge grade={scoreResult.grade} label={gradeLabel} size="md" />
@@ -137,28 +140,40 @@ export function ScoreGauge({ city, current, todayDaily, scoreResult }: ScoreGaug
       </div>
 
       {factors.length > 0 ? (
-        <ul className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4" aria-label="关键影响因子">
-          {factors.map((factor, index) => {
-            const penalty = Number.isFinite(factor.penalty) ? Math.max(0, Math.round(factor.penalty)) : 0;
-            const dotClass = FACTOR_DOT_CLASS[factor.severity] ?? 'bg-slate-400';
-            const severityText = FACTOR_SEVERITY_SR[factor.severity] ?? '因素';
-            return (
-              <li
-                key={`${factor.category}-${index}`}
-                title={factor.detail}
-                className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
-              >
-                <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
-                <span className="min-w-0 truncate font-medium">{factor.label}</span>
-                <span className="shrink-0 tabular-nums text-slate-500">{penalty > 0 ? `−${penalty}` : '0'}</span>
-                <span className="sr-only">
-                  {severityText}
-                  {penalty > 0 ? `，扣 ${penalty} 分` : '，不扣分'}：{factor.detail}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <ul className="flex flex-wrap gap-2" aria-label="关键影响因子">
+            {factors.map((factor, index) => {
+              const penalty = Number.isFinite(factor.penalty) ? Math.max(0, Math.round(factor.penalty)) : 0;
+              const dotClass = FACTOR_DOT_CLASS[factor.severity] ?? 'bg-slate-400';
+              const severityText = FACTOR_SEVERITY_SR[factor.severity] ?? '因素';
+              return (
+                <li
+                  key={`${factor.category}-${index}`}
+                  title={factor.detail}
+                  className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
+                  <span className="min-w-0 truncate font-medium">{factor.label}</span>
+                  <span className="shrink-0 tabular-nums text-slate-500">{penalty > 0 ? `−${penalty}` : '0'}</span>
+                  <span className="sr-only">
+                    {severityText}
+                    {penalty > 0 ? `，扣 ${penalty} 分` : '，不扣分'}：{factor.detail}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {penaltyDetails.length > 0 ? (
+            <div data-testid="factor-details" className="mt-2.5 space-y-1 text-xs leading-relaxed text-slate-600">
+              {penaltyDetails.map((factor, index) => (
+                <p key={`${factor.category}-detail-${index}`} className="break-words">
+                  <span className="font-medium text-slate-700">{factor.label}：</span>
+                  {factor.detail}
+                </p>
+              ))}
+            </div>
+          ) : null}
+        </div>
       ) : (
         <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">暂无关键影响因子说明</p>
       )}

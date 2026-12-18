@@ -385,7 +385,7 @@ function SelectedHourDetail({ assessment, index }: SelectedHourDetailProps) {
       className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0" aria-live="polite" aria-atomic="true">
           <p className="text-xs font-semibold tracking-wide text-sky-600">选中小时详情</p>
           <h2 className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
             <Clock className="h-5 w-5 shrink-0 text-sky-600" aria-hidden="true" />
@@ -647,17 +647,28 @@ export default function App() {
     retry,
   } = useWeatherData(currentCity);
 
-  // Selection is tagged with the city it belongs to, so switching city resets it to 0
-  // immediately (without an extra render) even before the new data arrives.
-  const [selection, setSelection] = useState<{ cityId: string; index: number }>({
-    cityId: currentCity.id,
-    index: 0,
-  });
-  const selectedIndex = selection.cityId === currentCity.id ? selection.index : 0;
+  // Selection is stored by cityId + hour ISO time (ADR-014 / P2-2) and cleared on city
+  // switches, preventing A→B→A rebound and keeping the chosen clock hour across refreshes.
+  const [selection, setSelection] = useState<{ cityId: string; time: string } | null>(null);
+  const next24Hours = overview?.next24Hours ?? [];
+  const selectedIndex = useMemo(() => {
+    if (!selection || selection.cityId !== currentCity.id || next24Hours.length === 0) {
+      return 0;
+    }
+    const matched = next24Hours.findIndex((item) => item.hour.time === selection.time);
+    return matched >= 0 ? matched : 0;
+  }, [selection, currentCity.id, next24Hours]);
   const handleSelectIndex = (index: number) => {
-    setSelection({ cityId: currentCity.id, index });
+    const target = next24Hours[index];
+    if (!target) return;
+    setSelection({ cityId: currentCity.id, time: target.hour.time });
+  };
+  const handleSelectCity = (city: City) => {
+    setSelection(null);
+    selectCity(city);
   };
   const handleLocateMe = () => {
+    setSelection(null);
     void locateMe();
   };
 
@@ -706,7 +717,7 @@ export default function App() {
         isLocating={isLocating}
         isRefreshing={refreshing}
         lastUpdatedAt={lastUpdatedAt}
-        onSelectCity={selectCity}
+        onSelectCity={handleSelectCity}
         onToggleFavorite={toggleFavorite}
         onLocateMe={handleLocateMe}
         onRefresh={refresh}
@@ -744,7 +755,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mx-auto w-full max-w-6xl px-4 pb-8 text-center text-xs leading-relaxed text-slate-400">
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-8 text-center text-xs leading-relaxed text-slate-500">
         RunCast · 天气数据来自 Open-Meteo · 评分与建议仅供参考，请结合身体状态与路况安排训练
       </footer>
     </div>

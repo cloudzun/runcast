@@ -55,7 +55,7 @@
 
 ---
 
-### [2026-12-18 13:47] T-001 · DONE
+### [2026-12-18 13:43] T-001 · DONE
 - **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
 - **分支 / 提交**: `task/t-001 @ 6f872d9`（代码与配置提交；本条交接与 `.collab` 状态同步紧随其后在同一分支提交）
 - **完成内容**:
@@ -86,7 +86,7 @@
 
 ---
 
-### [2026-12-18 13:48] T-001 · lead 复核 / 合闸 · DONE
+### [2026-12-18 13:44] T-001 · lead 复核 / 合闸 · DONE
 - **Agent / Model**: `RunCast Lead / DSH`
 - **分支 / 提交**: `main @ e41a05e`（merge `task/t-001`；功能 `6f872d9` + 状态同步 `48d4ca3`）
 - **完成内容**:
@@ -150,7 +150,7 @@
   - T-005 必须使用 T-002 实际导出的 storage API（名称见上）以及 `fromStaleCache` / `airQualityAvailable` 状态；`searchCities` 已含 10s 超时/固定中文错误，`CityManager` 负责 300ms 防抖。
 ---
 
-### [2026-12-18 13:58] T-003 · DONE
+### [2026-12-18 13:54] T-003 · DONE
 - **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
 - **分支 / 提交**: `task/t-003 @ 00d4d6a`（`src/engine/**` 源码 + 单测提交；本条交接与 `.collab` 状态同步紧随其后在同一分支再提交一次）
 - **完成内容**:
@@ -177,7 +177,7 @@
 
 ---
 
-### [2026-12-18 13:58] T-003 · lead 复核 / 合闸 · DONE
+### [2026-12-18 13:55] T-003 · lead 复核 / 合闸 · DONE
 - **Agent / Model**: `RunCast Lead / DSH`
 - **分支 / 提交**: `main @ ba3e990`（merge `task/t-003`；功能 `00d4d6a` + 状态 `b898d4e`）
 - **完成内容**:
@@ -360,9 +360,9 @@
 
 ---
 
-### [2026-12-18 14:50] T-007 · DONE（结论：CHANGES_REQUESTED，项目未被验收）
+### [2026-12-18 14:42] T-007 · DONE（结论：CHANGES_REQUESTED，项目未被验收）
 - **Agent / Model**: `DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5`
-- **分支 / 提交**: `task/t-007 @ <本条提交 hash 见 git log>`（基线 `main @ b2a9dee`；仅提交 `.collab/` 文件，未改任何 src/test/docs/package）
+- **分支 / 提交**: `task/t-007 @ b322224`（基线 `main @ b2a9dee`；仅提交 `.collab/` 文件，未改任何 src/test/docs/package）
 - **完成内容**:
   - 按 CLAUDE.md/AGENTS.md 顺序读完 PROJECT_STATE / TASK_BOARD / HANDOFF_LOG / SPEC / PRD / DESIGN / PROTOCOL / DECISIONS(ADR-001~012) / DISPATCH_LOG；通读 `src/engine/**`、`src/services/**`、`src/hooks/**`、`src/components/**`、`src/App.tsx`、`index.html`、关键测试；用一次性 vite-node 脚本（临时目录，已删除）验证 3 个边界假设。
   - 产出 `.collab/REVIEW_REPORT.md`：结论 **CHANGES_REQUESTED**；**P0=0 / P1=1 / P2=7**；AC-01~AC-09 逐条结论；测试质量结论；4 条已知观察判定。
@@ -384,7 +384,7 @@
 
 ---
 
-### [2026-12-18 14:55] T-007 · lead 复核 / 合闸 · DONE（审查结论 CHANGES_REQUESTED）
+### [2026-12-18 14:42] T-007 · lead 复核 / 合闸 · DONE（审查结论 CHANGES_REQUESTED）
 - **Agent / Model**: `RunCast Lead / DSH`
 - **分支 / 提交**: `main @ 3002165`（merge `task/t-007`；审查报告提交 `b322224`）
 - **完成内容**:
@@ -463,3 +463,38 @@
 - **留给下一棒的注意事项**:
   - 新会话先读 `.collab/prompts/NEXT_SESSION.md` 的启动 Prompt；当前已验收，默认停手等用户下一步；如继续 T-009 先向 lead 报范围并按 ADR-010 建 worktree（`task/t-009`）。
   - 未处置的非阻塞项：favicon 404、选中小时状态语义、空洞窗口、风向角度、因子触屏详情/AQI 命名、a11y/缓存健壮性、测试局限（REVIEW_REPORT P2-1 ~ P2-7）。
+
+---
+
+### [2026-12-18 15:39] T-009 · 完整收尾（P2 打包 + 原架构师复审收口）· DONE
+- **Agent / Model**: `Original Architect (Antigravity / Gemini)`
+- **分支 / 提交**: `main`（基于 `60be651`，本地提交不 push）
+- **完成内容**:
+  - **独立架构复审归档**：产出 `.collab/ARCHITECT_REVIEW.md`（结论：`通过`，0 P0 / 0 P1），新增 `ADR-014` 并将契约细化同步至 `docs/SPEC.md`（4.5.2/4.5.3/5.3/5.5/5.6）。
+  - **关闭 T-007 全部 7 条 P2**：
+    - P2-1：`index.html` 新增内联 SVG favicon，消除 `/favicon.ico` 404。
+    - P2-2：`src/App.tsx` 选中小时改按 `{ cityId, time }` 保存并在切城/定位时清空，消除 A→B→A 回弹与刷新后错位。
+    - P2-3：`src/engine/bestWindows.ts` 仅连续小时配对 2 小时窗口（`h[i+1].time === addOneHourIso(h[i].time)`）。
+    - P2-4：`src/components/WeatherMetricsGrid.tsx` 风向补充角度（如 `西风 · 278°`）。
+    - P2-5：`src/components/ScoreGauge.tsx` 直接展示前 1–2 项扣分因子的中文 `detail` 供触屏阅读；`src/engine/runningScore.ts` US AQI 101–150 统一用「轻度敏感」。
+    - P2-6：`src/components/CityManager.tsx` 增加弹窗 Tab/Shift+Tab 焦点陷阱、顶栏/弹窗图标按钮提升至 `44×44px`（`h-11 w-11`）；`src/App.tsx` 选中小时详情条增加 `aria-live="polite"`；关键辅助文字由 `text-slate-400` 提亮至 `text-slate-500`；`src/services/storage.ts` 增加时钟回拨保护（`age >= 0`）与写入前清理 >24h/损坏旧缓存（`pruneExpiredWeatherCache`）。
+    - P2-7：新建 `src/__tests__/App.seam.integration.test.tsx`，串联真实 `openMeteo` 服务 + 真实 `engine` + 完整 `<App />`（仅 mock `fetch` 模拟 Open-Meteo `13:15` vs AQ `13:00`）。
+  - **关闭原架构师复审全部 6 条 P2（AR-P2-1 ~ AR-P2-6）**：
+    - AR-P2-1：`src/engine/gearAdvisor.ts` 修正穿衣通用提示为「出门前 5 分钟感到微凉属正常」（恢复 PRD F4 跑步科学语义）。
+    - AR-P2-2：`src/utils/format.ts` 新增公共 4 档 UV 函数 `getUvLevelLabel`，`WeatherMetricsGrid` 与 `DailyForecast` 共用，消除 4 档/5 档口径分歧。
+    - AR-P2-3：对齐 `SPEC 4.5.2` 与 `4.4.2`，移除 `src/services/openMeteo.ts` 不可达分支。
+    - AR-P2-4：`src/engine/bestWindows.ts` 修正高纬度冬季日出晚于 `09:30` 时的光线阶段边界反转。
+    - AR-P2-5：`src/hooks/useWeatherData.ts` 在 `useEffect` 显式调用 `request(false)` 尊重 10 分钟缓存。
+    - AR-P2-6：校准 `HANDOFF_LOG.md` / `DISPATCH_LOG.md` 历史时间戳与 `b322224` 占位符，修正 `PROTOCOL.md` 章节号（`§7` → `§5`），并补录最终真实浏览器收藏+刷新持久化验证。
+- **变更文件**:
+  - 源码：`index.html`、`src/utils/format.ts`、`src/engine/gearAdvisor.ts`、`src/engine/runningScore.ts`、`src/engine/bestWindows.ts`、`src/services/openMeteo.ts`、`src/services/storage.ts`、`src/hooks/useWeatherData.ts`、`src/components/DailyForecast.tsx`、`src/components/WeatherMetricsGrid.tsx`、`src/components/ScoreGauge.tsx`、`src/components/CityManager.tsx`、`src/App.tsx`
+  - 测试：`src/utils/__tests__/format.test.ts`、`src/engine/__tests__/gearAdvisor.test.ts`、`src/engine/__tests__/runningScore.test.ts`、`src/engine/__tests__/bestWindows.test.ts`、`src/services/__tests__/storage.test.ts`、`src/components/__tests__/ui-cards.test.tsx`、`src/components/__tests__/city-manager.test.tsx`、`src/__tests__/App.integration.test.tsx`、`src/__tests__/App.seam.integration.test.tsx`（新建）
+  - 文档与账本：`docs/SPEC.md`、`docs/acceptance/browser-metrics.json`、`docs/acceptance/browser-interactions.json`、`README.md`、`.collab/ARCHITECT_REVIEW.md`（新建）、`.collab/DECISIONS.md`、`.collab/PROTOCOL.md`、`.collab/TASK_BOARD.md`、`.collab/DISPATCH_LOG.md`、`.collab/ACCEPTANCE.md`、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`
+- **验证结果**:
+  - `npm run typecheck`: PASS（`tsc -b --noEmit`，0 errors）
+  - `npm run test`: PASS（**18 files / 528 tests passed**，含新增端到端接缝测试与全部 P2 回归测试）
+  - `npm run build`: PASS（2276 modules，`dist/index.html` 0.90 kB / CSS 28.97 kB / JS 260.13 kB）
+  - 真实浏览器复验（`vite preview` `http://127.0.0.1:4173/` + 真实 Open-Meteo）：首屏 dashboard `2557 ms`，**`consoleErrors: 0` / `pageErrors: 0` / `failedRequests: 0`**；顶栏图标按钮 `44×44px`；`factor-details` 可见（含「轻度敏感」）；穿衣提示含「微凉」；风向展示 `西风 · 278°`；收藏→刷新持久化与取消收藏闭环通过；`1280/1024/768/375` 四视口无横向溢出且 7 日 UV/日照完整可见。
+- **契约偏差 / 新增 ADR**: 新增 `ADR-014`（无破坏性 Props/类型变更，未改 `package*.json`，零新增依赖）
+- **留给下一棒的注意事项**:
+  - 项目 `T-001 ~ T-009` 已全部 `DONE`，0 P0 / 0 P1 / 0 遗留 P2，可直接交付或作为后续 v1.1 迭代基线。

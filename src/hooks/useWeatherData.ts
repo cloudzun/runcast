@@ -131,10 +131,11 @@ export function useWeatherData(city: City): UseWeatherDataResult {
     );
   }, []);
 
-  // Auto-load for the current city. The cleanup invalidates in-flight requests so a
-  // city switch (or unmount) can never apply the previous city's response.
+  // Auto-load for the current city (explicitly respects the 10-minute cache).
+  // The cleanup invalidates in-flight requests so a city switch (or unmount) can
+  // never apply the previous city's response.
   useEffect(() => {
-    request(true);
+    request(false);
     return () => {
       seqRef.current += 1;
     };

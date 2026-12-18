@@ -26,6 +26,9 @@ export const MAX_FAVORITES = 8;
 /** Weather cache TTL: 10 minutes (600,000 ms). */
 export const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
+/** Stale weather caches older than 24 hours are pruned before writing new entries (ADR-014). */
+export const WEATHER_CACHE_PRUNE_AGE_MS = 24 * 60 * 60 * 1000;
+
 export const STORAGE_KEYS = {
   favorites: 'runcast:favorites:v1',
   lastCity: 'runcast:last_city:v1',
@@ -289,9 +292,60 @@ export function readWeatherCache(cityId: string): WeatherCacheEntry | null {
 }
 
 /**
+ * Remove damaged or very old (>24h) weather cache slots before writing a new entry.
+ * Recent stale entries (<24h) are preserved so offline fallback still works; favorites
+ * and last-city keys are never touched.
+ */
+export function pruneExpiredWeatherCache(
+  now: number = Date.now(),
+  excludeKey?: string,
+): number {
+  const storage = getStorage();
+  if (
+    storage === null ||
+    typeof storage.key !== 'function' ||
+    typeof storage.removeItem !== 'function'
+  ) {
+    return 0;
+  }
+
+  let keys: string[] = [];
+  try {
+    const length = storage.length;
+    for (let i = 0; i < length; i += 1) {
+      const k = storage.key(i);
+      if (k !== null && k.startsWith(STORAGE_KEYS.weatherCachePrefix) && k !== excludeKey) {
+        keys.push(k);
+      }
+    }
+  } catch {
+    return 0;
+  }
+
+  let removed = 0;
+  for (const key of keys) {
+    const payload = readJson(key);
+    const shouldRemove =
+      !isRecord(payload) ||
+      !isFiniteNumber(payload.savedAt) ||
+      !isWeatherBundle(payload.bundle) ||
+      now - payload.savedAt >= WEATHER_CACHE_PRUNE_AGE_MS;
+    if (!shouldRemove) continue;
+    try {
+      storage.removeItem(key);
+      removed += 1;
+    } catch {
+      // Ignore individual removal failures.
+    }
+  }
+  return removed;
+}
+
+/**
  * Write `{ savedAt, bundle }` to the city's cache slot. `savedAt` defaults to
- * `bundle.fetchedAt`. Returns `false` (without throwing) for invalid input or
- * when localStorage refuses the write.
+ * `bundle.fetchedAt`. Prunes >24h stale / damaged weather caches first to protect
+ * storage quota. Returns `false` (without throwing) for invalid input or when
+ * localStorage refuses the write.
  */
 export function writeWeatherCache(
   cityId: string,
@@ -301,13 +355,17 @@ export function writeWeatherCache(
   if (!isNonEmptyString(cityId) || !isWeatherBundle(bundle)) return false;
   const stamp = savedAt ?? bundle.fetchedAt;
   if (!isFiniteNumber(stamp)) return false;
-  return writeRaw(weatherCacheKey(cityId), JSON.stringify({ savedAt: stamp, bundle }));
+  const targetKey = weatherCacheKey(cityId);
+  pruneExpiredWeatherCache(stamp, targetKey);
+  return writeRaw(targetKey, JSON.stringify({ savedAt: stamp, bundle }));
 }
 
 /**
- * True while `now - savedAt < TTL` (10 minutes). At exactly 600,000 ms the
- * cache is considered expired (SPEC §4.5.3).
+ * True while `0 <= now - savedAt < TTL` (10 minutes). At exactly 600,000 ms or
+ * when the system clock rolled backwards (`now < savedAt`), the cache is treated
+ * as expired (SPEC §4.5.3 / ADR-014).
  */
 export function isWeatherCacheFresh(entry: WeatherCacheEntry, now: number = Date.now()): boolean {
-  return now - entry.savedAt < WEATHER_CACHE_TTL_MS;
+  const age = now - entry.savedAt;
+  return age >= 0 && age < WEATHER_CACHE_TTL_MS;
 }

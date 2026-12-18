@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CloudRain, Droplets, SunMedium, Sunrise, Sunset, Thermometer, Wind } from 'lucide-react';
 import type { CurrentWeather, DailyWeather } from '@/types';
-import { extractHHmm, formatWindDirection } from '@/utils/format';
+import { extractHHmm, formatWindDirection, getUvLevelLabel, type UvLevelLabel } from '@/utils/format';
 import { formatNumber } from './ui/helpers';
 
 export interface WeatherMetricsGridProps {
@@ -24,13 +24,16 @@ function humidityHint(value: number): string {
   return '空气潮湿';
 }
 
+const UV_HINT_BY_LEVEL: Record<UvLevelLabel, string> = {
+  低: '低 · 无需特别防护',
+  中等: '中等 · 建议基础防晒',
+  高: '高 · 注意防晒',
+  极高: '极高 · 避免正午暴晒',
+};
+
 function uvHint(value: number): string {
   if (!Number.isFinite(value)) return '数据暂缺';
-  if (value < 3) return '低 · 无需特别防护';
-  if (value < 6) return '中等 · 建议基础防晒';
-  if (value < 8) return '高 · 注意防晒';
-  if (value < 11) return '很高 · 减少暴晒';
-  return '极高 · 避免正午暴晒';
+  return UV_HINT_BY_LEVEL[getUvLevelLabel(value)];
 }
 
 interface MetricCardProps {
@@ -67,6 +70,9 @@ export function WeatherMetricsGrid({ current, todayDaily }: WeatherMetricsGridPr
   const sunriseText = extractHHmm(todayDaily?.sunrise ?? '');
   const sunsetText = extractHHmm(todayDaily?.sunset ?? '');
   const windDirection = formatWindDirection(current.windDirectionDeg);
+  const normalizedWindDeg = Number.isFinite(current.windDirectionDeg)
+    ? Math.round(((current.windDirectionDeg % 360) + 360) % 360) % 360
+    : null;
 
   return (
     <section aria-label="核心气象指标" className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -91,7 +97,8 @@ export function WeatherMetricsGrid({ current, todayDaily }: WeatherMetricsGridPr
         label="风速/阵风/风向"
         hint={
           <>
-            <span className="font-medium text-slate-600">{windDirection}</span> · 阵风{' '}
+            <span className="font-medium text-slate-600">{windDirection}</span>
+            {normalizedWindDeg !== null ? ` · ${normalizedWindDeg}°` : null} · 阵风{' '}
             {formatNumber(current.windGustsKmh, 0)} km/h
           </>
         }

@@ -9,10 +9,10 @@
 
 ## 当前状态（2026-12-18）
 
-- **已交付**：T-001 ~ T-008 全部 DONE 并合入 `main`；T-001 基座 → Wave 1 三路并行（T-002/T-003/T-004）→ T-005 总装 → T-006 集成测试（35 条）→ T-007 独立只读审查（Claude Sonnet 5.5）→ T-008 修复 P1-1（每日最大 UV / 日出–日落）。
-- **门禁**：`npm run typecheck` PASS / `npm run test` **17 files · 517 tests passed** / `npm run build` PASS。
-- **验收**：lead 真实 Chrome 159 + 真实 Open-Meteo 验收 **PASS**（375/768/1024/1280 无横向溢出，首屏 dashboard 2215 ms）；详见 [.collab/ACCEPTANCE.md](./.collab/ACCEPTANCE.md) 与 [docs/acceptance/](./docs/acceptance/)。
-- **已知非阻塞 backlog**：T-007 的 7 条 P2（见 [.collab/REVIEW_REPORT.md](./.collab/REVIEW_REPORT.md)）暂未处置；可选 T-009 保持 `READY` 未派发。
+- **已交付**：T-001 ~ T-009 全部 DONE 并合入 `main`；T-001 基座 → Wave 1 三路并行（T-002/T-003/T-004）→ T-005 总装 → T-006 集成测试 → T-007 独立只读审查（Claude Sonnet 5.5）→ T-008 修复 P1-1 → 原架构师独立复审（[.collab/ARCHITECT_REVIEW.md](./.collab/ARCHITECT_REVIEW.md)）→ T-009 关闭全部 13 条 P2（ADR-014）。
+- **门禁**：`npm run typecheck` PASS / `npm run test` **18 files · 528 tests passed** / `npm run build` PASS。
+- **验收**：真实浏览器 + 真实 Open-Meteo 全量验收 **PASS**（375/768/1024/1280 无横向溢出，0 控制台/页面报错，首屏 ≤3s，收藏刷新持久化实测通过）；详见 [.collab/ACCEPTANCE.md](./.collab/ACCEPTANCE.md) 与 [docs/acceptance/](./docs/acceptance/)。
+- **遗留项**：0 P0 / 0 P1 / 0 遗留 P2。
 
 ---
 
@@ -42,7 +42,8 @@
 | [.collab/DECISIONS.md](./.collab/DECISIONS.md) | 架构决策记录（ADR） | 所有 Agent |
 | [.collab/HANDOFF_LOG.md](./.collab/HANDOFF_LOG.md) | 追加式跨 Agent 交接日志 | 所有 Agent |
 | [.collab/DISPATCH_LOG.md](./.collab/DISPATCH_LOG.md) | lead 维护的跨模型派发、分支对应与合闸门禁台账（ADR-010） | 所有 Agent |
-| [.collab/REVIEW_REPORT.md](./.collab/REVIEW_REPORT.md) | T-007 独立模型只读审查报告（CHANGES_REQUESTED；P1-1 已由 T-008 关闭，P2 留 backlog） | 所有人 / Agent |
+| [.collab/REVIEW_REPORT.md](./.collab/REVIEW_REPORT.md) | T-007 独立模型只读审查报告（P1-1 与 7 条 P2 均已关闭） | 所有人 / Agent |
+| [.collab/ARCHITECT_REVIEW.md](./.collab/ARCHITECT_REVIEW.md) | 原架构师独立复审报告（结论：通过；6 条 P2 已随 T-009 关闭） | 所有人 / Agent |
 | [.collab/ACCEPTANCE.md](./.collab/ACCEPTANCE.md) | lead 最终验收记录（门禁、AC 对照、真实浏览器证据、P2 处置） | 所有人 / Agent |
 | [.collab/prompts/NEXT_SESSION.md](./.collab/prompts/NEXT_SESSION.md) | 交付后的新会话启动提示词（可直接复制） | 项目指挥者 / 新 Agent |
 | [.collab/prompts/KICKOFF_PROMPTS.md](./.collab/prompts/KICKOFF_PROMPTS.md) | 可直接复制发给其他 Agent 的开工 Prompt 模板 | 项目指挥者（你） |

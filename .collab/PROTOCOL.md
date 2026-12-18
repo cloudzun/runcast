@@ -102,7 +102,7 @@
 
 ---
 
-## 7. 并行执行模式：Git 基线 + 独立 worktree + lead 串行合闸（ADR-010）
+## 5. 并行执行模式：Git 基线 + 独立 worktree + lead 串行合闸（ADR-010）
 
 1. **权威与分支**：`main` 是唯一集成分支与权威记录；每个任务使用 `task/t-00x` 分支与仓库外同级 worktree `D:\github\runcast-wt\t-00x`（ADR-012：不放仓内，避免主分支 Vitest 扫描到 worktree 测试重复计数），从当前 `main` 创建。不同时在同一工作目录并行写文件，也不让多个 Agent 直接提交 `main`。
 2. **派发与认领**：lead 在派发前于 `main` 的 `TASK_BOARD.md` 预登记该任务 `IN_PROGRESS`、Owner（`DSH subagent / <provider/model>`）与 Updated 并提交。执行 Agent 开工前先核对该行；若缺失，自行补填后再改代码。
