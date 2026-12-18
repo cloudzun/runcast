@@ -67,7 +67,7 @@
 2. 实现 src/hooks/useCities.ts、src/hooks/useWeatherData.ts，并组装 src/App.tsx、src/main.tsx、src/index.css；
 3. 按 SPEC 第 6 节 / ADR-008 布局：AdvicePanel 作为单一栅格项；在 App 层基于选中索引渲染逐时详情条（含该小时穿衣/补水/热负荷速览）；onSearchCities 直通 searchCities 不重复防抖；
 4. 确保完整接入安全熔断横幅、缓存/AQI 降级提示、骨架屏、逐时点选联动、城市搜索收藏与刷新；
-5. 运行 npm run typecheck、npm run test、npm run build 全绿后，更新状态并解锁 T-006 / T-007，同时追加交接日志。
+5. 运行 npm run typecheck、npm run test、npm run build 全绿后，更新状态并解锁 T-006（T-007 依赖 T-006，仍保持 BLOCKED，由 T-006 解锁），同时追加交接日志。
 ```
 
 ---

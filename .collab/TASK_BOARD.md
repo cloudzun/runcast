@@ -127,7 +127,7 @@
 - **Definition of Done (DoD)**：
   - 真实运行 `npm run dev` 可完整拉取 Open-Meteo 实时数据并正常交互
   - `npm run typecheck`、`npm run test`、`npm run build` 全绿
-  - 完成后将 `T-006`、`T-007` 状态改为 `READY`
+   - 完成后将 `T-006` 状态改为 `READY`（`T-007` 依赖 `T-006`，保持 `BLOCKED`，由 `T-006` 负责解锁）
 
 ---
 
