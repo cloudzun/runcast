@@ -287,3 +287,55 @@
 - **留给下一棒的注意事项**:
   - T-006 按 T-005 条目的测试提示：mock `@/services` 完整 8 个导出、`@/engine` 用真实实现、`render(<App />)` 不加 StrictMode；断言 console.error 无 key/act 警告。
   - 已知非阻塞：真实浏览器默认 `/favicon.ico` 404（index.html 无声明）；可留作 P2，不阻塞功能。
+
+---
+
+### [2026-12-18 14:29] T-006 · DONE
+- **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
+- **分支 / 提交**: `task/t-006 @ 0779cc1`（测试提交；本条交接与 `.collab` 状态同步紧随其后在同一分支再提交一次）
+- **完成内容**:
+  - 新建 `src/__tests__/fixtures.ts`：确定性 fixture 工厂（固定日期 2026-12-18、时间与 fetchedAt；24 小时 / 7 日；理想、雷暴、高 AQI、极端高低温、全差、晨/昼/傍晚窗口、逐时变化、青岛/东京/定位城市等场景），无真实时钟、无网络。
+  - 新建 `src/__tests__/App.integration.test.tsx`（27 条）覆盖 AC-01 ~ AC-06、AC-08 与缓存/刷新/逐时选中边界；新建 `src/__tests__/App.cities.integration.test.tsx`（8 条）覆盖 AC-07 搜索/切换/收藏/持久化/定位。合计新增 35 条。
+  - 测试边界严格按任务要求：`vi.mock('@/services', async () => { const actual = await vi.importActual(...); return { ...actual, fetchWeatherBundle: vi.fn(), searchCities: vi.fn(), getCurrentPositionCity: vi.fn() }; })`，完整保留 8 个导出且 `loadFavorites`/`saveFavorites`/`loadLastCity`/`saveLastCity`/`MAX_FAVORITES` 走真实 localStorage 逻辑；**不 mock `@/engine`**（真实 `evaluateRunOverview`/`calculateRunScore`/`recommendGear`/`recommendHydration`/`calculatePaceImpact`/`adjustPaceRange` 作为断言基准）；`render(<App />)` 不加 StrictMode；仅搜索防抖用 fake timers（300ms 临界、trim、<2 字符不发请求、过期响应丢弃）；每个测试 `afterEach` 断言 `console.error` 从未被调用、`process` 未收到 `unhandledRejection`（测试内 attach/detach listener），`beforeEach` 清空 `localStorage` 并重置 mock。
+  - AC-01：deferred 首载请求下断言 `app-loading`（role=status、animate-pulse、sr-only）→ 解析后默认北京完整 dashboard（hero-score/hero-best-window、AdvicePanel、AQ/Metrics 侧栏、24 小时、7 日）；仅 1 次 `fetchWeatherBundle(DEFAULT_CITY, { forceRefresh: false })`；首载失败 `app-error` + 唯一 `app-retry-button`（同文案按钮全局仅 1 个），点击重试恢复 dashboard 且第二次调用仍 `forceRefresh: false`。
+  - AC-02：G2 类正常 fixture 断言 score=47/较差、summary、Hero 前 4 因子（`−21` 等）与 selected-hour 六因子全量扣分；it.each 四类熔断（雷暴 95 → 20、US AQI 250 → 25、体感 40°C → 25、体感 -20°C → 28）断言与真实 engine 一致、`safety-alert-banner` 为 `status-banners` 第一个子元素、role=alert、`safetyAlert` 原文精确、评分封顶；无任何禁止的 `console.error`。
+  - AC-03：默认理想 bundle 窗口数 = 3（与 engine 一致）、首张仅 1 个「最推荐」、时段/光线/温度/体感/降水概率/风速/AQI 摘要齐全、日出 07:20/日落 17:00；phase fixture 验证晨跑 · 日出光线 / 白天 / 傍晚 · 日落前后 三窗口；全差 fixture 文案原文且仍列相对最优窗口；`hourly: []` 时 `bestWindows=[]`、`暂无可用的开跑窗口`、全差文案、`暂无逐时预报数据`、`selected-hour-empty`、不崩。
+  - AC-04：5 个 it.each fixture（严寒 -5°C 夜间、微凉 10°C、舒适 18°C、炎热 30°C 高湿强 UV、中雨 2mm/80%）断言上装/下装/配件/补水/电解质徽章/UV/防晒文案的差异，全部与真实 `recommendGear`/`recommendHydration` 输出一致，且 `gear.tip` 在 AdvicePanel 的「开跑提醒」内出现。
+  - AC-05：30°C + 露点 22°C → heatLoadIndex 52 / 极高热风险 / [10,15]；AdvicePanel 展示 52、掉速 10%–15%、advice；默认 5:30 → `6:03–6:19`；点击 4:30 → `4:57–5:11`、点击 6:30 → `7:09–7:28`（均与 `adjustPaceRange` 计算一致、aria-pressed 同步、旧区间消失）；selected-hour-heat 展示逐时热负荷/掉速。
+  - AC-06：正常 AQ 42 断言 US AQI/优/进度条 aria-valuenow/PM2.5 18.2/PM10 30.5/O3 80/三个 µg/m³/跑者呼吸提示；`airQualityAvailable=false` + 全 null → `aqi-degraded-banner`（含「空气质量数据暂时不可用」「天气实况、穿衣与配速建议仍可正常使用」）+ AirQualityCard「空气质量数据暂缺」+ 天气/评分/建议/逐时仍展示（`AQI —`）；部分 null（US AQI 80、PM2.5/O3 null）→ 仍展示 80/良/45，两处 `—`；US AQI null 但 PM2.5/PM10/O3 有值 → 卡片自身降级但仍展示污染物、评分按真实 engine、不崩。
+  - AC-07：CityManager 搜索弹窗 role=dialog/aria-modal + 输入自动聚焦；fake timers 验证 <2 字符不调用、输入变化重置防抖、299ms 不调用 / 300ms 调用且 query trim；候选展示青岛/山东省 · 中国/36.07°N · 120.38°E；选中青岛 → 弹窗关闭、第二次 fetch `fetchWeatherBundle(QINGDAO_CITY, { forceRefresh: false })`、selectedIndex 从 2 重置为 0（data-selected-index/data-selected-time 与 aria-pressed 均验证）、`runcast:last_city:v1` 写入；中文搜索失败 Error message 展示、无结果态「未找到匹配的城市」、英文 `Tokyo` → 东京候选；过期搜索响应丢弃；Escape 关闭仍可用。收藏：点击星标（aria-label 收藏/取消收藏 + aria-pressed）→ chips 栏出现并标「当前」→ `runcast:favorites:v1` 持久化 → 取消收藏 → 存储 `[]` 且 chips 消失；重新收藏北京 + 热门城市切到上海 + 北京/上海双收藏 → unmount 后重新 `render(<App />)`（localStorage 保留）→ 首次 fetch 为 `SHANGHAI_CITY`，上海加载、chips 2 个（上海 aria-current=true）、星标 pressed=true；预置 8 个收藏 + 当前青岛 → 再收藏触发「最多收藏 8 个城市，请先取消一个收藏后再试」banner（role=alert）、存储仍 8、可关闭；`Storage.prototype.setItem` 抛错 → 非阻塞提示「收藏已更新，但本地保存失败，刷新页面后可能无法保留」且内存态仍更新；定位：deferred pending 时按钮 disabled/aria-busy，旧 dashboard 保留 → 成功切到 LOCATED_CITY、fetch 新城市、`runcast:last_city:v1` 保存当前位置、按钮恢复；拒绝「定位权限被拒绝，请在浏览器设置中允许定位后重试」→ `locate-error-banner` 展示且旧 dashboard/城市不变、点 `locate-error-dismiss` 消失；非 Error reject → 回退「定位失败，请稍后重试」亦可关闭。竞态：北京请求 pending 时切上海 → 先显示 skeleton 不闪旧数据、上海响应先到展示；迟到的北京响应被丢弃，页面仍为上海。
+  - AC-08：四屏文档顺序 hero → decision → hourly → daily；hero `grid grid-cols-1 lg:grid-cols-12` + `lg:col-span-7/5`；decision `lg:grid-cols-12`、AdvicePanel 仅 1 个 region（`decision-advice` 为 `lg:col-span-8` 单栅格项）、`decision-side` 为 `flex flex-col lg:col-span-4` 且含空气质量 + 核心气象指标两个 region；`hourly-section min-w-0` + 列表 `overflow-x-auto` + 卡片 `shrink-0`；daily 行含 `md:grid`/`md:grid-cols-[...]`；`app-root min-h-screen bg-slate-50 text-slate-900`、main `mx-auto w-full max-w-6xl px-4 py-6`；扫描全页 class 无 `w-[≥375px]`/`min-w-[≥375px]` 固定宽度。另断言 main landmark/id、唯一 h1、header 全部按钮与 24 张逐时卡有 accessible name、评级「极佳」「优」有文字。**jsdom 不做布局，真实 375px / 1280px 测量由 lead 最终验收。**
+  - 缓存/刷新边界：stale + AQ 降级 bundle → `status-banners` 子元素顺序 `[stale-cache-banner, aqi-degraded-banner]`、stale 文案以「当前为缓存数据」开头且全文匹配；点刷新（mock 新 bundle）→ `fetchWeatherBundle(DEFAULT_CITY, { forceRefresh: true })` → 两 banner 与 status-banners 消失。刷新失败：deferred 刷新期间按钮 disabled/aria-busy、旧 dashboard 保留无 skeleton/error → reject 后 `refresh-error-banner`（role=alert、「刷新失败：」+ message + 「当前仍显示上一次成功获取的数据。」）、全局仅 1 个「重试」= `refresh-retry-button`、`app-retry-button` 不存在、旧评分仍在；再次点击 → `fetchWeatherBundle(..., { forceRefresh: true })` 第 3 次调用成功、banner 消失、新评分渲染。
+  - 逐时选中边界：变化的 24 小时 fixture，初始 index 0；点击 03:00 → data-selected-index=3、data-selected-time=2026-12-18T03:00、aria-pressed 切换；指标（体感 11°C/露点 7°C/UV 3/AQI 36/降水 9%/风 8 km/h）、穿衣（速干长袖）、补水（300–500 ml/小时、UV 低）、热负荷（20°C · 舒适、无显著掉速、advice）、六因子列表均与真实 engine 一致；点击 15:00 → index=15、data-selected-time=2026-12-18T15:00、指标/建议切换（23°C、19°C、UV 5、AQI 60、45%、10 km/h；透气速干短袖；450–650 ml/小时 + 建议补充电解质 + UV 中等；44°C · 高度热负荷、预计掉速 6%–10% 及 advice）。刷新为仅 3 小时数组 → 显示索引夹紧到 2、data-selected-time=02:00、第 3 张 aria-pressed=true。
+- **变更文件**:
+  - 新建：`src/__tests__/fixtures.ts`、`src/__tests__/App.integration.test.tsx`、`src/__tests__/App.cities.integration.test.tsx`
+  - 修改（状态同步提交）：`.collab/TASK_BOARD.md`（T-006 DONE、T-007 READY）、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`（本条追加）
+- **验证结果**:
+  - `npm run typecheck`: PASS — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`: PASS — `Test Files 17 passed (17)`、`Tests 505 passed (505)`（既有 15 files / 470 + 新增 `App.integration.test.tsx` 27 + `App.cities.integration.test.tsx` 8），退出码 0
+  - `npm run build`: PASS — `✓ 2276 modules transformed`、`✓ built in 3.15s`；`dist/index.html`（0.53 kB）、`dist/assets/index-BghcfgDI.css`（28.50 kB）、`dist/assets/index-8-rexUKt.js`（256.64 kB），退出码 0
+- **AC 覆盖对照表**:
+  | AC | 自动化测试（文件 · describe） | 证据要点 |
+  | :--- | :--- | :--- |
+  | AC-01 | `App.integration.test.tsx` · AC-01 首次加载、骨架屏与失败重试 | 骨架屏 → 北京完整四屏 dashboard（1 次 fetch、无 Key 需求）；`app-error` + 唯一重试 → 恢复 |
+  | AC-02 | 同上 · AC-02 评分可解释与安全硬熔断 | 正常 47 分与因子扣分；雷暴/AQI 250/40°C/-20°C 封顶 20/25/25/28 + banner 原文 |
+  | AC-03 | 同上 · AC-03 最佳开跑窗口 | ≤3 窗口、最推荐唯一、夜/晨/昼/傍晚光线标签、全差原文、空窗口与空逐时 |
+  | AC-04 | 同上 · AC-04 穿衣、补水、电解质与防晒建议 | 5 组温区/降雨 fixture，上/下装/配件/补水/电解质/UV/SPF/tip 差异与 engine 一致 |
+  | AC-05 | 同上 · AC-05 配速折损与参考配速切换 | 热负荷 52、掉速 10%–15%、4:30/5:30/6:30 档位切换与 adjustPaceRange 一致 |
+  | AC-06 | 同上 · AC-06 AQI 展示与降级 | 正常污染物与呼吸提示；不可用 banner + 卡片「暂缺」；部分/全部 null 不崩 |
+  | AC-07 | `App.cities.integration.test.tsx` · 搜索防抖与城市切换 / 收藏上限与持久化 / 定位成功与失败 / 切换竞态 | 300ms 防抖、选青岛 + 重置、失败/空结果、收藏往返 + 重渲染持久化、8 个上限/写失败提示、定位成功/失败/关闭、竞态丢弃 |
+  | AC-08 | `App.integration.test.tsx` · AC-08 响应式结构与无障碍基础 | 四屏结构与顺序、12 列响应类、单 AdvicePanel、横向滚动容器、无 ≥375px 固定宽度类、landmark/accessible name/文字标签；**真实 375/1280 浏览器测量由 lead 验收** |
+  | AC-09 | 本条目「验证结果」 | 本 worktree 实际 `typecheck` / `test` / `build` 均退出 0；lead 复核后合入 main 复跑为准 |
+- **真实 Bug 修复清单**: 无。新增测试首轮 2 条失败均为测试断言笔误（浮点 `Math.round` 使 `adjustPaceRange(330, [10, 15]) = 6:03–6:19`，及 selected-hour-detail 不展示配件），修正后 35/35 通过；**未改动任何生产源码**（`src/App.tsx`、`src/hooks/**`、`src/components/**`、`src/engine/**`、`src/services/**` 等均保持 main 98b206c 基线）。
+- **契约偏差 / 新增 ADR**: 无（未改 `docs/*`、`DECISIONS.md`、`PROTOCOL.md`、`DISPATCH_LOG.md`、`package*.json`、`src/types|constants|utils/*`，未新增依赖；未 push、未合并 main、未删除 worktree）。
+- **遗留/非阻塞项（供 T-007 / lead 决定是否开 T-008）**:
+  1. 真实浏览器默认 `/favicon.ico` 404（`index.html` 属 T-001；T-005 已记录，非 T-006 引入）。
+  2. PRD F6 要求每日摘要含「最大 UV、日出日落」，`DailyForecast` 当前按 DESIGN §3 表格列 / SPEC §6 Props 未展示这两项；T-006 未越界修改组件，交 T-007 判定口径。
+  3. AC-08 真实布局测量与 AC-01「3 秒内」真实网络耗时不在 jsdom 测试范围，由 lead 最终验收记录。
+  4. `App.tsx` 选中小时内部 `selection.index` 在刷新为更短数组时仅显示夹紧、state 保留原值；若之后数组恢复更长会回到旧索引（当前行为已测试，未改生产代码，轻微语义观察）。
+- **留给下一棒的注意事项（给 T-007 的审查要点）**:
+  - T-007 只读：只写 `.collab/REVIEW_REPORT.md` 与 `.collab` 状态文件；P0/P1 在 TASK_BOARD 新增 `T-008` 返修项，不直接改源码。
+  - 审查测试是否真实守住 AC：mock 边界（只在 `vi.mock('@/services')` 中 mock 3 个函数，其余经 `importActual` 保留真实 storage；engine 完全真实）、无 StrictMode、fake timers 仅用于 300ms 防抖、afterEach 对 console.error 与 unhandledRejection 的零容忍断言是否覆盖所有 35 条。
+  - 复核 `src/__tests__/**` 仅新增 3 个文件、生产源码未改动；复跑三条门禁应为 typecheck 0 / test 17 files 505 passed / build PASS。
+  - 重点审查上面 4 项遗留/非阻塞项并给出 P0/P1/P2 判定；尤其 PRD F6 的每日 UV/日出日落与 DESIGN/SPEC 的口径冲突、favicon 404、选中索引夹紧语义。
+  - lead 最终验收：真实浏览器 375px / 1280px 无横向溢出、按钮可点与无障碍；如需真实网络冒烟可参考 T-005 的 Open-Meteo 实测记录。

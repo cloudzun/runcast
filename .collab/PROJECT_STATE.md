@@ -3,9 +3,9 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 3 — T-006 集成测试 IN_PROGRESS（T-005 已由 lead 复核并合入 main）；T-007 等待 T-006`
-- **最后更新时间**：`2026-12-18 14:20`
-- **最后更新者**：`RunCast Lead / DSH`
+- **当前阶段**：`Wave 3 — T-006 DONE（新增 35 条集成测试，全量 505 passed）；T-007 READY（只读审查，待 lead 派发）`
+- **最后更新时间**：`2026-12-18 14:29`
+- **最后更新者**：`DSH subagent / deepseek-official/deepseek-flash`
 
 ---
 
@@ -18,7 +18,7 @@
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
 | Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
 | Wave 2 · 应用集成 | `T-005` | **DONE** | Owner `deepseek-flash`；`src/hooks/**` + `src/App.tsx`；交付 `e581d36` + `86c00b0`；lead 复核三条门禁通过后合入 main（merge `ae19fbe`，无冲突）；main 合并后 15 files / 470 tests 全绿 |
-| Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **T-006 IN_PROGRESS；T-007 BLOCKED (等 T-006)** | T-006 Owner：`DSH subagent / deepseek-official/deepseek-flash`，worktree `D:\github\runcast-wt\t-006`（分支 `task/t-006`）；集成测试完成时解锁 T-007（只读审查） |
+| Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **T-006 DONE；T-007 READY** | T-006 Owner：`DSH subagent / deepseek-official/deepseek-flash`，worktree `D:\github\runcast-wt\t-006`（分支 `task/t-006`），交付 `0779cc1`（测试）+ 紧随其后的状态同步提交；T-007 已解锁 READY（只读审查，待 lead 派发不同模型） |
 
 ---
 
@@ -43,12 +43,18 @@
   - `npm run build`：**PASS** — `✓ 2276 modules transformed`、`✓ built in 3.96s`；`dist/index.html`（0.53 kB）、`dist/assets/index-BghcfgDI.css`（28.50 kB）、`dist/assets/index-8-rexUKt.js`（256.64 kB），退出码 0
   - **真实浏览器冒烟（临时，未提交）**：`npm run dev -- --port 5195 --strictPort --host 127.0.0.1` 启动成功（`VITE v5.4.21 ready in 255 ms`）；Chrome 打开后真实拉取 Open-Meteo，北京实况 / 评分 / 最佳窗口 / 建议 / AQI / 逐时 / 选中小时详情条 / 7 日全部渲染；切到 375px 视口 `documentElement.scrollWidth === clientWidth === 375` 无横向溢出；点击逐时卡（15:00）→ 选中小时详情条同步（`data-selected-time="2026-12-18T15:00"`，`aria-pressed` 更新）；搜索「青岛」→ 选中 geo 城市 → 切换并自动加载，`selectedIndex` 重置为 0；收藏、刷新（按钮 `aria-busy` / `disabled` 生效、Open-Meteo 重新请求、时间戳更新）、刷新页面后 last city 与收藏均保持。唯一控制台报错为浏览器默认请求 `/favicon.ico` 的 404（`index.html` 未声明 favicon，不属 T-005 Owned Files，不影响功能，已记入风险区）；dev server 已停止（端口 5195 不再监听，无残留 node 进程）。
   - **临时 App 冒烟测试（6 条，未提交，已删除）**：mock `@/services` 渲染完整 `<App />`，覆盖 skeleton→dashboard→选中小时→切城重置、首载失败 + 重试、定位失败 banner + 关闭、安全/缓存/AQI 横幅与刷新失败保留旧数据、收藏 + 搜索失败展示、空 `next24Hours` 空态；6/6 通过且 `console.error` 未被调用（无 React key / act 警告）。未在 `src/__tests__/**` 写入任何文件（T-006 专属）。
+- **T-006 自测（2026-12-18 14:29，worktree `D:\github\runcast-wt\t-006`，`task/t-006 @ 0779cc1`）**：
+  - `npm run typecheck`：**PASS** — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`：**PASS** — `Test Files 17 passed (17)`、`Tests 505 passed (505)`（既有 15 files / 470 + 新增 `src/__tests__/App.integration.test.tsx` 27 条 + `src/__tests__/App.cities.integration.test.tsx` 8 条；`src/__tests__/fixtures.ts` 为确定性 fixture 工厂、不计入测试文件），退出码 0
+  - `npm run build`：**PASS** — `✓ 2276 modules transformed`、`✓ built in 3.15s`；`dist/index.html`（0.53 kB）、`dist/assets/index-BghcfgDI.css`（28.50 kB）、`dist/assets/index-8-rexUKt.js`（256.64 kB），退出码 0
+  - 集成测试方式：mock `@/services`（`vi.importActual` 保留真实 storage 逻辑，仅 mock `fetchWeatherBundle` / `searchCities` / `getCurrentPositionCity`），**不 mock `@/engine`**（真实 engine 计算并作为断言基准）；确定性 fixtures；`render(<App />)` 不加 StrictMode；防抖用 fake timers；每个测试 `afterEach` 断言 `console.error` 未被调用、无 `unhandledRejection`。覆盖 AC-01 ~ AC-08（AC-09 见本段三条门禁）及 stale 缓存、刷新失败保留旧数据 + 重试、逐时选中联动、空逐时/空窗口、AQI 部分或全 null、搜索失败/无结果/竞态、切换城市竞态、选中索引夹紧等边界。
+  - 首轮新增测试有 2 条断言笔误（`adjustPaceRange(330, [10, 15])` 的浮点取整结果应为 `6:03–6:19` 而非 `6:03–6:20`；`SelectedHourDetail` 只展示 headline + 上/下装、不展示配件），已在测试内修正；**未发现需要修改生产代码的真实 Bug**，`src/App.tsx`、`src/hooks/**`、`src/components/**` 等生产源码未改动。
 
 ---
 
 ## 3. 当前阻塞项 / 已知风险
 
-- 无阻塞项。T-001 ~ T-005 均已由 lead 复核并合入 `main`。`T-006` 现 IN_PROGRESS（已派发 flash），`T-007` 仍 BLOCKED（依赖 T-006，由 T-006 完成时解锁）。
+- 无阻塞项。T-001 ~ T-005 均已由 lead 复核并合入 `main`；T-006 自测完成（DONE，待 lead 复核/合闸），T-007 已解锁 READY（只读审查，待 lead 派发不同模型）。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路与 T-005 均派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
 - Wave 1 三路须在各自 worktree 内跑全量门禁；三路全部合入后由 lead 在 `main` 统一复跑。若某路失败且无有效改动，lead 记录后换可用便宜模型重试；有部分改动时先评估再清理/接手。
@@ -63,11 +69,17 @@
   - **App `data-testid` 清单**：`app-root`、`app-loading`（骨架屏容器）、`app-error`、`app-retry-button`、`status-banners`、`safety-alert-banner`、`stale-cache-banner`、`aqi-degraded-banner`、`locate-error-banner` / `locate-error-dismiss`、`favorite-error-banner` / `favorite-error-dismiss`、`refresh-error-banner` / `refresh-retry-button`、`weather-dashboard`、`hero-section` / `hero-score` / `hero-best-window`、`decision-section` / `decision-advice` / `decision-side`、`hourly-section`、`selected-hour-detail`（含 `data-selected-index`、`data-selected-time`）、`selected-hour-metrics`、`selected-hour-gear`、`selected-hour-hydration`、`selected-hour-heat`、`selected-hour-factors`、`selected-hour-empty`、`daily-section`。
   - **T-006 测试提示**：mock `@/services` 时请完整提供 App 经 hooks 用到的 8 个导出：`fetchWeatherBundle`、`searchCities`、`getCurrentPositionCity`、`loadFavorites`、`saveFavorites`、`loadLastCity`、`saveLastCity`、`MAX_FAVORITES`（或用 `vi.importActual` 展开）；不需要 mock `@/engine`（选中小时详情条直接调用 `recommendGear` / `recommendHydration` / `calculatePaceImpact`，若只 mock 部分 engine 导出会缺函数）。首载失败态只有一个「重试」按钮（`app-retry-button`），刷新失败旧数据态只有一个「重试」按钮（`refresh-retry-button`），不会同时出现。定位失败提示文本在 `locate-error-banner` 内的 `<p>` 中，可 `getByText(message)`；`StaleCacheBanner` 文案以「当前为缓存数据」开头。`main.tsx` 保留 StrictMode；测试用 `render(<App />)` 不带 StrictMode，故初始仅 1 次 fetch。
   - **遗留观察（非阻塞、越界未改）**：真实浏览器默认请求 `http://127.0.0.1:<port>/favicon.ico` 会 404（`index.html` 无 favicon 声明，属 T-001 Owned Files）。如需零控制台报错，请 lead 决定是否给 `index.html` 加 favicon；不影响 jsdom 集成测试与功能。
+- **T-006 非阻塞观察（未改生产代码，供 T-007 / lead 评估）**：
+  - `favicon.ico` 404 沿用 T-005 记录（`index.html` 归 T-001，T-006 未越界修改）。
+  - PRD F6 写每日摘要含「最大 UV、日出日落」，但 `DailyForecast` 按 DESIGN §3 的表格列与 SPEC §6 的 Props 只展示日期/天气/评级/降水/风速/温度条，未展示这两项；T-006 未改组件，交由 T-007 判定是否属于需要返修的 PRD 偏差。
+  - AC-08 的真实 375px / 1280px 浏览器测量不在 jsdom 范围（T-006 已用结构与类名断言四屏顺序、12 列响应式网格、`overflow-x-auto` 逐时条、无 ≥375px 固定宽度类），真实布局测量由 lead 最终验收；AC-01「3 秒内」目标与真实 Open-Meteo 联网冒烟亦以 lead/T-005 记录为准。
+  - `App.tsx` 的选中小时显示索引按当前 `next24Hours` 夹紧（已测），但内部 `selection.index` 保留原值：若先刷新为更短的小时数组、之后再恢复为更长数组，显示会回到之前的索引。这是当前实现的轻微语义观察，未改生产代码。
 - **T-005 复核（2026-12-18 14:18）**：`task/t-005`（`e581d36` + `86c00b0`）仅改 `src/hooks/**`、`src/App.tsx` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **470 passed（15 files）** / build PASS（2276 modules，CSS 28.50 kB / JS 256.64 kB）；`git merge --no-ff` 无冲突合入 main（`ae19fbe`），main 复跑同结果全绿。
 
 ---
 
 ## 4. 下一步推荐动作
 
-- T-006 已派发给 `deepseek-official/deepseek-flash`（worktree `D:\github\runcast-wt\t-006`，分支 `task/t-006`）。等待其补齐 `src/__tests__/App.integration.test.tsx` 覆盖 AC-01 ~ AC-09，并按 T-006 的 Owned Files 与 PROTOCOL §4.2 修复真实 Bug；完成后 lead 复核/合并，`T-007` 保持 BLOCKED，由 T-006 完成时解锁。
-- T-006 要点：mock `@/services` 完整 8 个导出、`@/engine` 用真实实现；按 T-005 交接的 `data-testid` 清单写断言；检查 console.error 无 React key/act 警告；AC-08 响应式结构用断言+说明，真实 375/1280 浏览器测量由 lead 最终验收记录。
+- T-006 已交付到 `task/t-006 @ 0779cc1`（`src/__tests__/**` 三个新文件）及紧随其后的状态同步提交；等待 lead 复核 diff（应仅 `src/__tests__/**` + `.collab` 三个状态文件）、在 worktree 复跑三条门禁后合入 `main`。T-006 未改生产源码、未发现需要修复的真实 Bug。
+- T-007 已 READY：由 lead 派发与主要编码模型不同的模型做只读审查（只写 `.collab/REVIEW_REPORT.md` 与 `.collab` 状态文件）；逐项对照 PRD/SPEC/DESIGN/ADR，P0/P1 通过新增 `T-008` 返修项处理，不直接改源码。审查要点见 HANDOFF_LOG 的 T-006 条目（含 PRD F6 每日 UV/日出日落口径、favicon 404、选中索引夹紧语义等非阻塞观察）。
+- lead 最终验收建议：在真实浏览器实测 375px / 1280px 无横向溢出、按钮可点击与可达性；复核集成测试的 mock 边界（services mock、engine 真实、storage 真实）。

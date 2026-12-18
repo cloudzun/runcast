@@ -34,8 +34,8 @@
 | `T-003` | 跑步智能算法引擎与全量单测 | Wave 1 | `DONE` | `T-001` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:58` |
 | `T-004` | 跑者天气 UI 组件库（纯展示） | Wave 1 | `DONE` | `T-001` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 14:03` |
 | `T-005` | Hooks 编排与主应用总装 | Wave 2 | `DONE` | `T-002, T-003, T-004` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 14:15` |
-| `T-006` | 集成测试、响应式与边界场景打磨 | Wave 3 | `IN_PROGRESS` | `T-005` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 14:20` |
-| `T-007` | 独立模型 Code Review & Spec 合规审计 | Wave 3 | `BLOCKED` | `T-006` | `-` | `2026-12-18 13:25` |
+| `T-006` | 集成测试、响应式与边界场景打磨 | Wave 3 | `DONE` | `T-005` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 14:29` |
+| `T-007` | 独立模型 Code Review & Spec 合规审计 | Wave 3 | `READY` | `T-006` | `-` | `2026-12-18 14:29` |
 
 > 状态枚举：`READY`（前置满足可认领）｜`IN_PROGRESS`（已锁定开发中）｜`DONE`（已完成并通过门禁）｜`BLOCKED`（前置未完或遇阻塞）
 
