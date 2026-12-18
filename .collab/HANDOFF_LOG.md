@@ -174,3 +174,20 @@
   - SPEC 未定签名处的接口约定（供 T-005 / T-006 / 审查对齐）：`scoreToGrade(score: number): { grade; gradeLabel }`；`getDaylightPhase(isoLocalTime: string, daily: DailyWeather[]): DaylightPhase`；`addOneHourIso(isoLocalTime: string)` 亦从 `src/engine/index.ts` 导出；`engine/index.ts` 还 re-export `adjustPaceRange`、`formatPace`、`DAYLIGHT_LABELS`、`getDaylightLabel`。
   - 已在单测锁定的解释口径（如后续要求不同请开 ADR / 返修）：① 多个安全条件同时命中时取 SPEC §5.2 列举顺序第一条（顺序即封顶 20→22→25→25→28 从紧到松，等价于取最小 cap），safetyAlert 为单条原文；② 降水为单一扣分项：有实况降水（天气码命中或 mm 阈值）时取最高档，仅「无实况降水且天气码未命中」时用降水概率档，不叠加；③ gear 大风条件的 `<18°C` 用主温度 `apparentTemperatureC`；④ 窗口 avg* 字段为未取整算术平均，仅窗口 score 做 Math.round；⑤ `next24Hours` 找不到 current 小时时按 SPEC §4.4 回退（首个 ≥ 当前小时前缀，否则索引 0）。
   - 未 push、未合并 main、未删除 worktree；lead 复核 diff（仅 `src/engine/**` + `.collab` 三个状态文件）并复跑三条门禁后按 ADR-010 合入 `main`。
+
+---
+
+### [2026-12-18 13:58] T-003 · lead 复核 / 合闸 · DONE
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ ba3e990`（merge `task/t-003`；功能 `00d4d6a` + 状态 `b898d4e`）
+- **完成内容**:
+  - 复核 diff：仅 `src/engine/**` 与 `.collab`；lead 在 `D:\github\runcast-wt\t-003` 复跑 typecheck 0 / test **289 passed（7 files）** / build PASS；合入 main 后累计 typecheck 0 / test **413 passed（10 files = 14 format + 124 services + 275 engine）** / build PASS。
+  - 解决 `.collab` 三文件冲突：HANDOFF_LOG 追加保留 T-003 块（同时保留 T-002 与 lead 条目）；TASK_BOARD 的 T-003 行置 DONE；PROJECT_STATE 增加 T-003 复核结果与 T-003 导出 API 提示（`evaluateRunOverview` / `scoreToGrade` 返回 `{grade, gradeLabel}` 等）。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（worktree 289 passed / main 合并后 413 passed / 10 files）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: 无（未改 docs/*、types/*、package*.json）
+- **留给下一棒的注意事项**:
+  - 仍在等的只有 T-004（`src/components/**`）；T-004 合入后，T-005 即可解锁（依赖 T-002/T-003/T-004）。
+  - T-003 解释口径已由单测锁定（多安全条件取 SPEC 列举顺序第一条/降水单项取最高档/gear 大风阈值用 apparentTemperatureC）；若 T-007 认为需调整，走 T-008 ADR/返修。
