@@ -1,0 +1,55 @@
+# RunCast · 跑者专属天气预报
+
+一个面向跑步爱好者的纯前端天气 Web 应用，同时也是 **跨模型、跨 Coding Agent 协同编程** 的实战测试项目。
+
+- **架构规划与文档**：由架构规划 Agent 完成（PRD、技术 Spec、设计规范、任务看板与协作协议）
+- **编码实现与验收**：由不同模型 / 不同 Coding Agent（如 Claude Code、Codex、Cursor、Antigravity 等）基于同一项目文件夹，通过 `.collab/` 文件接力或并行完成
+
+---
+
+## 核心特性（跑者视角）
+
+- **实时跑步适宜度评分（0–100）**：综合体感温度、露点/闷热指数、降水、风速、空气质量（US AQI / PM2.5）与紫外线计算
+- **未来 24 小时最佳开跑时段推荐**：自动识别 Top 3 黄金跑步窗口，并标出晨跑/夜跑日出日落边界
+- **智能穿衣与补水建议**：基于体感温度 + 风寒/降雨给出分层穿搭方案，结合温度与湿度估算每小时补水量与电解质提醒
+- **高温高湿配速折损提醒**：基于温度 + 露点之和（Dew Point Heat Stress）提示预计配速衰减幅度与降速建议
+- **常规天气与 7 日预报 + 空气质量详情**：温湿度、体感、露点、风向风速/阵风、UV、降水概率、PM2.5/PM10/臭氧
+- **多城市搜索与收藏**：支持城市搜索（Open-Meteo Geocoding）、浏览器定位、内置常用城市与本地收藏持久化
+
+---
+
+## 项目文档导航
+
+| 目录 / 文件 | 用途 | 面向角色 |
+| :--- | :--- | :--- |
+| [CLAUDE.md](./CLAUDE.md) | Claude Code 自动加载的入口规则 | Claude Code |
+| [AGENTS.md](./AGENTS.md) | Codex / OpenCode / 通用 Agent 入口规则 | 所有 Coding Agent |
+| [docs/PRD.md](./docs/PRD.md) | 产品需求、跑者场景、功能列表与验收标准 | 所有人 / Agent |
+| [docs/SPEC.md](./docs/SPEC.md) | 技术架构、Open-Meteo 契约、TypeScript 类型、核心算法精确公式 | 开发 / Review Agent |
+| [docs/DESIGN.md](./docs/DESIGN.md) | 配色、布局、组件层级与状态展示规范 | UI / 集成 Agent |
+| [.collab/PROTOCOL.md](./.collab/PROTOCOL.md) | 跨 Agent 认领、文件锁边界、交接与门禁规范 | 所有 Agent |
+| [.collab/PROJECT_STATE.md](./.collab/PROJECT_STATE.md) | 项目全局实时状态快照 | 所有人 / Agent |
+| [.collab/TASK_BOARD.md](./.collab/TASK_BOARD.md) | 任务看板与并行依赖 DAG（`T-001` ~ `T-007`） | 所有人 / Agent |
+| [.collab/DECISIONS.md](./.collab/DECISIONS.md) | 架构决策记录（ADR） | 所有 Agent |
+| [.collab/HANDOFF_LOG.md](./.collab/HANDOFF_LOG.md) | 追加式跨 Agent 交接日志 | 所有 Agent |
+| [.collab/prompts/KICKOFF_PROMPTS.md](./.collab/prompts/KICKOFF_PROMPTS.md) | 可直接复制发给其他 Agent 的开工 Prompt 模板 | 项目指挥者（你） |
+
+---
+
+## 快速开始跨 Agent 协作
+
+1. **先跑 `T-001`（基座脚手架 + 共享类型契约）**：在 Claude Code 或其他 Agent 中打开本目录，粘贴 `.collab/prompts/KICKOFF_PROMPTS.md` 中的 `T-001` Prompt。
+2. **并行开发 `T-002` / `T-003` / `T-004`**：`T-001` 完成后，可同时开 2~3 个不同模型/Agent 分别认领数据层、跑步算法引擎、UI 组件库（三者文件完全零重叠），也可按顺序串行接力。
+3. **集成与跨模型 Review**：依次执行 `T-005`（应用集成）→ `T-006`（集成测试与边界打磨）→ `T-007`（换一个独立模型做规范审查与 Code Review）。
+
+---
+
+## 本地运行（待 `T-001` 完成后生效）
+
+```bash
+npm install
+npm run dev        # 启动本地开发服务器
+npm run typecheck  # TypeScript 类型检查
+npm run test       # 运行 Vitest 单元测试与集成测试
+npm run build      # 生产构建检查
+```
