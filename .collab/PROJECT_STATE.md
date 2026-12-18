@@ -3,8 +3,8 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 1 — T-002 / T-003 已由 lead 复核并合入 main；T-004 继续 IN_PROGRESS`
-- **最后更新时间**：`2026-12-18 13:58`
+- **当前阶段**：`Wave 1 — 全部 DONE 并合入 main（T-002 / T-003 / T-004）；Wave 2 — T-005 READY`
+- **最后更新时间**：`2026-12-18 14:03`
 - **最后更新者**：`RunCast Lead / DSH`
 
 ---
@@ -16,8 +16,8 @@
 | Phase 0 · 架构与规范 | PRD / SPEC / DESIGN / `.collab/` | **DONE** | 契约已落盘（基线提交 `3415490`） |
 | Phase 0.5 · 契约加固 | Lead / ADR-006~011 + git 基线 | **DONE** | 补齐评分/数据层/UI 边界/基座版本/并行执行/PRD 口径；见 `DECISIONS.md` |
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
-| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **IN_PROGRESS（T-002、T-003 DONE）** | T-002 `DONE`：`task/t-002 @ 3e04686`（+ `e20d099`），已合入 main（merge `b459731`）；T-003 `DONE`：`task/t-003 @ 00d4d6a`（+ `b898d4e`），已合入 main；T-004 仍 IN_PROGRESS（Owner `deepseek-official/deepseek-flash`，原 gemini 路由 400 已改派，见 E-005） |
-| Wave 2 · 应用集成 | `T-005` | **BLOCKED (等 Wave 1)** | Hooks + `App.tsx` 组装 + 选中小时详情条 |
+| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，已由 lead 复核并合入）；三路均 lead 复核三条门禁通过 |
+| Wave 2 · 应用集成 | `T-005` | **READY** | Hooks + `App.tsx` 组装 + 选中小时详情条；依赖 T-002/T-003/T-004 全部 DONE |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **BLOCKED (等 T-005)** | 集成测试打磨 → 只读独立审查（P0/P1 另开返修项） |
 
 ---
@@ -36,23 +36,25 @@
 - **lead 合闸复核（2026-12-18 13:44）**：worktree 内 lead 复跑 typecheck 0 / test 14 passed / build PASS；`git merge --no-ff task/t-001` 生成 `e41a05e`；main 安装依赖后复跑三条门禁均为 0（test：1 file / 14 passed）。注：合闸初测时 Vitest 把仓内 `.worktrees/t-001` 副本也扫进来（2 files / 28 tests），按 ADR-012 移出后已恢复正确计数。
 - **T-002 复核（2026-12-18 13:54）**：`task/t-002`（`3e04686` + `e20d099`）仅改 `src/services/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **138 passed（4 files，format 14 + services 124）** / build PASS；合并 `main` 后复跑同结果。API 导出提示见下方风险区的 T-002 条与 HANDOFF_LOG。
 - **T-003 复核（2026-12-18 13:58）**：`task/t-003`（`00d4d6a` + `b898d4e`）仅改 `src/engine/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **289 passed（7 files，format 14 + engine 275）** / build PASS；已合入 main。G1–G4 黄金用例已写入单测并锁定；接口约定见 HANDOFF_LOG T-003。
+- **T-004 复核（2026-12-18 14:03）**：`task/t-004`（`100c947` + `a6213c9`）仅改 `src/components/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **47 passed（4 files，format 14 + components 33）** / build PASS；已合入 main（合并后 main 累计门禁结果见 DISPATCH_LOG）。
 
 ---
 
 ## 3. 当前阻塞项 / 已知风险
 
-- 无阻塞项；T-001 / T-002 / T-003 均已由 lead 复核并合入 `main`；仅 T-004（UI 组件库）仍在 worktree 执行。
+- 无阻塞项；T-001 ~ T-004 均已由 lead 复核并合入 `main`，Wave 1 完整；下一步派发 T-005。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路当前都派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
 - Wave 1 三路须在各自 worktree 内跑全量门禁；三路全部合入后由 lead 在 `main` 统一复跑。若某路失败且无有效改动，lead 记录后换可用便宜模型重试；有部分改动时先评估再清理/接手。
 - T-001 接口提示（供 Wave 1/2）：`src/types/index.ts` 与 `src/constants/index.ts` 已聚合 re-export；WMO 常量导出 `WMO_WEATHER_CODES`（28 码 `Record<number, WmoWeatherInfo>`）、`UNKNOWN_WEATHER_INFO`、`getWeatherInfo(code)`（未知码返回中文「未知天气」兜底）；`PRESET_CITIES` 为 `City[]`，`DEFAULT_CITY` 即北京；format 函数严格按 SPEC 5.6（en dash `–` U+2013）。
 - T-002 接口提示（供 T-005）：`@/services` 导出 `fetchWeatherBundle(city, { forceRefresh })`、`WeatherFetchError`、`searchCities`、`getCurrentPositionCity`、`loadFavorites`/`saveFavorites`（上限 8）、`loadLastCity`/`saveLastCity`、`readWeatherCache`/`writeWeatherCache`/`isWeatherCacheFresh`、`MAX_FAVORITES`/`WEATHER_CACHE_TTL_MS`/`STORAGE_KEYS`。storage 读取失败返回空值（`[]`/`null`），写入失败返回 `false` 不抛出；`CurrentWeather.time` 为截断后的整点字符串；缓存/降级状态看 `fromStaleCache` / `airQualityAvailable`。详见 HANDOFF_LOG T-002。
 - T-003 接口提示（供 T-005）：`@/engine` 导出 `evaluateRunOverview`、`calculateRunScore`、`evaluateDailyRunScore`、`scoreToGrade`、`findBestRunWindows`、`getDaylightPhase`、`recommendGear`、`recommendHydration`、`calculatePaceImpact`、`adjustPaceRange`、`formatPace`（含其他常量/辅助）。`scoreToGrade(score)` 返回 `{ grade, gradeLabel }`；`recommendGear`/`recommendHydration` 接受 `CurrentWeather | HourlyWeather`；`getDaylightPhase(isoLocalTime, daily)`。详见 HANDOFF_LOG T-003。
+- T-004 接口提示（供 T-005）：`@/components` 统一导出 `ScoreGauge`、`BestWindowCard`、`AdvicePanel`、`AirQualityCard`、`WeatherMetricsGrid`、`HourlyTimeline`、`DailyForecast`、`CityManager`、`Skeleton`、`GradeBadge`、`WeatherIcon` 及 Props 类型；Props 与 SPEC 第 6 节一致。CityManager 内含 300ms 防抖；onSearchCities 直通 `searchCities`；lastUpdatedAt 传毫秒时间戳；AdvicePanel 为单一复合卡片；选中小时详情条由 App 层渲染（可调用 engine 纯函数）。详见 HANDOFF_LOG T-004。
 - `T-007` 只读；P0/P1 由 lead 另开 `T-008` 返修项。
 
 ---
 
 ## 4. 下一步推荐动作
 
-- lead：T-002、T-003 已合入；等待 T-004 完成（检查 diff、三条门禁 → `--no-ff` 合入 main → main 复跑），三路都合入后派发 T-005。
-- T-004 Agent：继续遵守独占范围（`src/components/**`）；公共契约如需变更先记录并返回 lead，不要改 `src/types/*`、`docs/` 或 T-001 文件。
+- lead：Wave 1 三路全部合入（T-002/T-003/T-004）；随后按 ADR-010 预登记并派发 T-005（便宜模型 `deepseek-official/deepseek-flash`，新 worktree `D:\github\runcast-wt\t-005`，分支 `task/t-005`）。
+- T-005 Agent：按 TASK_BOARD T-005 与 HANDOFF_LOG 的 T-002/T-003/T-004 接口条目实现 hooks + App 总装；不要改 `src/types|constants|utils|services|engine|components` 和 T-001 文件；公共契约变更先返回 lead。

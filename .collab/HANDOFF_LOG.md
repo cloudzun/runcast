@@ -191,3 +191,36 @@
 - **留给下一棒的注意事项**:
   - 仍在等的只有 T-004（`src/components/**`）；T-004 合入后，T-005 即可解锁（依赖 T-002/T-003/T-004）。
   - T-003 解释口径已由单测锁定（多安全条件取 SPEC 列举顺序第一条/降水单项取最高档/gear 大风阈值用 apparentTemperatureC）；若 T-007 认为需调整，走 T-008 ADR/返修。
+---
+
+### [2026-12-18 14:01] T-004 · DONE
+- **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
+- **分支 / 提交**: `task/t-004 @ 100c947`（代码与测试提交；本条交接与 `.collab` 状态同步紧随其后在同一分支提交）
+- **完成内容**:
+  - 按 SPEC §6 / DESIGN / ADR-008 完成纯展示组件库：仅依赖 `src/types/*`、`src/constants/*`、`src/utils/format.ts`、`lucide-react`；不调用 services/engine，不 fetch、不读写 localStorage。
+  - 基础 UI：`ui/Skeleton`（`animate-pulse` 占位块）、`ui/GradeBadge`（五级语义色板 + 图标 + 中文标签 + 可选评分，标签空白时回退 SPEC §5.1 默认值）、`ui/WeatherIcon`（WMO icon kind → lucide，夜间太阳/少云切月亮并兼容未知 kind）、`ui/gradeStyles.ts`（统一 RunGrade 五级色板，全部静态类名）、`ui/aqi.ts`（US AQI 六档标签与语义色）、`ui/helpers.ts`（评分夹紧 0–100、安全数字格式化、`-0`/非有限值防护）。
+  - `ScoreGauge`：城市/当前时间/天气大图标/当前温度 `text-5xl` `tabular-nums`/体感/今日最高最低温/天气中文描述 + SVG 环形评分 0–100 大数字 + 等级徽章 + 一句话总结 + 最多 4 个关键因子标签（语义圆点 + 扣分值 + sr-only 说明）。无 `todayDaily`、未知天气码、非法时间、空因子、超界分数均有兜底。
+  - `BestWindowCard`：标题「未来 24 小时最佳开跑窗口」+ 日出/日落胶囊 + 最多 3 张窗口卡（第 1 名带「最推荐」）；含时段范围、光线标签、评分徽章、温度/体感/降水概率/风速/AQI（null 显示「暂缺」）与理由；`allWindowsPoor` 原文提示「未来 24 小时户外条件均不理想，建议安排休息或室内跑步机」且仍展示相对最优窗口；空列表友好空态。
+  - `AdvicePanel`：**单一复合卡片**内分三段（穿衣与装备 / 补水与防晒 / 高温配速折损）；本地 state 保存参考配速档位 `4:30`/`5:00`/`5:30`/`6:00`/`6:30`（默认 5:30），调用 `@/utils/format` 的 `adjustPaceRange` 按 `paceImpact.slowdownPctRange` 实时换算建议配速区间（区间先做 0≤lo≤hi 兜底）；展示热负荷指数、等级、掉速%、advice、UV/SPF 等级与防晒文案、补水 ml/h、电解质提示、上装/下装/配件清单与 gear.tip；空列表/缺省字段有兜底。
+  - `AirQualityCard`：US AQI 大数字 + 等级标签（优/良/轻度敏感/中度污染/重度污染/严重污染）+ 进度条 + PM2.5/PM10/臭氧 O3 + 跑者呼吸提示 + O3 ≥ 160 提醒；`available=false`、`airQuality=null` 或 `usAqi=null` 时显示「空气质量数据暂缺」降级态，部分字段缺失仍展示其余污染物。
+  - `WeatherMetricsGrid`：6 项微卡片：露点、相对湿度、风速/阵风/风向（`formatWindDirection`）、UV、降水概率、日出日落（`extractHHmm`；无 `todayDaily` 时 `--:--` 占位）。
+  - `HourlyTimeline`：横向可滚动列表 + 左右快速按钮 + 「现在」/HH:mm + 天气图标 + 温度 + GradeBadge 迷你评分 + 降水（>0% 才显示水滴图标）+ 风速 + AQI 语义点；按钮 `aria-pressed` 选中并高亮（带对勾与 sr-only「已选中」）；不渲染选中小时详情条；空数组空态；仅横向滚动容器自身，不触发页面纵向跳动。
+  - `DailyForecast`：最多 7 行，桌面行式/mobile 卡片式自适应；日期与星期从 ISO 字符串解析并用 `Date.UTC` 计算星期（不经过浏览器本地时区）；天气图标 + 中文、评级徽章、降水概率、风速、最低~最高温文字与视觉温度条；非法日期/非有限温度/空数组有兜底。
+  - `CityManager`：sticky 顶部导航（RunCast 跑者天气 Logo、当前城市按钮、定位、星标收藏、刷新、`HH:mm 更新`）+ 收藏芯片栏（非空横向滚动，当前高亮并带可见「当前」文字）；搜索弹窗 `role="dialog"`/`aria-modal`，输入框自动聚焦，Escape/遮罩/关闭按钮关闭；输入 300ms 防抖（trim 后 <2 不调用）、丢弃过期响应、loading / 无结果 / 失败态（展示 `error.message`，非 Error 回退固定中文）；8 座热门城市芯片（优先 `presetCities`，为空数组时 fallback `PRESET_CITIES`）一键 `onSelectCity`；搜索候选展示城市名/admin1/country/经纬度；全部交互通过 Props 回调，图标按钮有 `aria-label`，全部按钮 `type="button"`。
+  - `index.ts` barrel 导出全部组件与 Props 类型（含 WeatherIcon）；新增 `src/components/__tests__/` 4 个文件（fixtures + 33 条 RTL 测试），不联网。
+  - 临时浏览器预览页（未提交、已删除）：在 Chromium 375×812 与 1280×900 实测无页面横向溢出；期间发现并修复 HourlyTimeline 卡片内 `.sr-only` 绝对定位元素逃出横向滚动容器、导致根页面可横向滚动的问题（按钮加 `relative`）。修复后 375px 下 `documentElement.scrollWidth === clientWidth`、弹窗/搜索结果/长城市名截断均正常。
+- **变更文件**:
+  - 新建（仅 `src/components/**`，共 19 个文件）：`src/components/ui/{Skeleton,GradeBadge,WeatherIcon}.tsx`、`src/components/ui/{gradeStyles,aqi,helpers}.ts`、`src/components/{ScoreGauge,BestWindowCard,AdvicePanel,AirQualityCard,WeatherMetricsGrid,HourlyTimeline,DailyForecast,CityManager}.tsx`、`src/components/index.ts`、`src/components/__tests__/{fixtures.ts,ui-cards.test.tsx,timeline-daily.test.tsx,city-manager.test.tsx}`
+  - 修改（状态同步提交）：`.collab/TASK_BOARD.md`（仅 T-004 行：DONE，Updated `2026-12-18 14:01`）、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`（本条目追加）
+- **验证结果**:
+  - `npm run typecheck`: PASS — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`: PASS — `Test Files 4 passed (4)`、`Tests 47 passed (47)`（既有 `format.test.ts` 14 + 新增 `ui-cards.test.tsx` 19、`timeline-daily.test.tsx` 6、`city-manager.test.tsx` 8），退出码 0
+  - `npm run build`: PASS — `✓ 2247 modules transformed`、`✓ built in 1.96s`；产出 `dist/index.html`、`dist/assets/index-B7GJje-9.css`（25.80 kB）、`dist/assets/index-D3loasDE.js`（146.60 kB），退出码 0
+- **契约偏差 / 新增 ADR**: 无（未改 `docs/*`、`src/types/*`、`src/constants/*`、`src/utils/*`、`src/App.tsx`、`src/main.tsx`、`src/index.css`、`package*.json`、`DECISIONS.md`、`PROTOCOL.md`、`DISPATCH_LOG.md`）
+- **留给下一棒的注意事项**:
+  - T-005 集成：组件统一从 `@/components` 导入；`AdvicePanel` 必须作为单一栅格项摆放，不要拆成两张卡；`HourlyTimeline` 只负责列表与选中态，选中小时详情条由 `App.tsx` 基于 `hours[selectedIndex]` 自行渲染；`CityManager.onSearchCities` 直通 `searchCities`（防抖/竞态/loading/空态/错误态均在组件内）；`onSearchCities` reject 的 `Error.message` 会原样展示；`lastUpdatedAt` 传毫秒时间戳（null → 「尚未更新」）；`onToggleFavorite(currentCity)` 由 `isFavorite` 决定按钮文案；`isLocating`/`isRefreshing` 控制禁用与转圈。
+  - `CityManager` 热门城市使用 `presetCities` prop，空数组时 fallback 到 `PRESET_CITIES`；收藏芯片栏仅在 `favorites.length > 0` 渲染；当前城市按 `city.id` 匹配；收藏高亮目前用行内可见「当前」文字（不是仅颜色）。
+  - `ScoreGauge` 最多展示 4 个因子（`factors.slice(0, 4)`）；`gradeLabel` 空白时回退 SPEC §5.1 默认标签；分数 clamp 0–100 并四舍五入；因子多于 4 个时其余仅不在卡片里展示（可由 T-005 在其他位置展示完整列表）。
+  - `DailyForecast` 只展示前 7 条，多于 7 条 slice；非法日期显示「星期未知」+ 原字符串；非有限温度显示「温度暂缺」。
+  - 当前 `npm run build` 仍只打包 T-001 占位 App（T-005 才接入组件）；组件 Tailwind 类已被扫描进 CSS（`ui/gradeStyles.ts` 等为静态完整类名，后续请勿改成动态拼接，否则 JIT 不生成）。
+  - 本分支只在 worktree 内提交，未 push、未合并 main、未删除 worktree；等待 lead 复核 diff（应仅 `src/components/**` + `.collab` 三文件）并复跑三条门禁后 `--no-ff` 合入。
