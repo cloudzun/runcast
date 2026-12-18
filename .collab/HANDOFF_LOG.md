@@ -83,3 +83,22 @@
   - `src/App.tsx`、`src/main.tsx`、`src/index.css` 目前是 T-001 的最小占位（App 仅展示标题与默认城市），按 TASK_BOARD 归 T-005 接管完善；T-002/003/004 请勿改动这些文件，也不要改 `src/types/*` / `src/constants/*` / `src/utils/format.ts`（如需变更先走 ADR）。
   - tsconfig 未启用 `verbatimModuleSyntax`，普通 `import { Type }` 可用；仍建议下游用 `import type`。`jsx: react-jsx`，测试文件可直接写 TSX；测试文件放在 `src/test/setup.ts` 之外的任意 `*.test.ts(x)` 即可自动被 `vitest run` 发现。
   - `TASK_BOARD.md` 中 `T-002` / `T-003` / `T-004` 已由 BLOCKED 改为 READY（Owner 保持 `-`），等待 lead 按 ADR-010 建各自 worktree 并于分支预登记 Owner 后派发；本 worktree 仅提交到 `task/t-001`，未 push、未合并 main、未删除 worktree。
+
+---
+
+### [2026-12-18 13:48] T-001 · lead 复核 / 合闸 · DONE
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ e41a05e`（merge `task/t-001`；功能 `6f872d9` + 状态同步 `48d4ca3`）
+- **完成内容**:
+  - 复核 diff：仅 T-001 Owned Files 与 `.collab/{HANDOFF_LOG,PROJECT_STATE,TASK_BOARD}.md`，无越界；lead 在 worktree 与合并后的 `main` 分别复跑 `typecheck` / `test` / `build` 全绿（test：1 file / 14 passed）。
+  - 实测发现：把 worktree 放仓内 `.worktrees/` 会被 main 的 Vitest 重复扫描（2 files / 28 tests）。按 ADR-012 用 `git worktree move` 将 t-001 迁至 `D:\github\runcast-wt\t-001` 后，main 复跑 test 恢复 1 file / 14 passed；后续 worktree 一律放 `D:\github\runcast-wt\t-00x`。
+  - 按用户要求：写码使用便宜模型（T-001 = deepseek-official/deepseek-flash）；`opencode-go/glm-5.3` 首次 429 QUOTA 未开工，Opus 尝试已叫停并清理。
+- **验证结果**:
+  - `npm run typecheck`: PASS（worktree 与 main 均退出 0）
+  - `npm run test`: PASS（14 passed；迁移 worktree 后 main 同为 1 file / 14 passed）
+  - `npm run build`: PASS（worktree 与 main 均成功）
+- **契约偏差 / 新增 ADR**: ADR-012（worktree 路径修订）；其余无
+- **留给下一棒的注意事项**:
+  - T-002 / T-003 / T-004 已 READY；lead 即将预登记三路 Owner 并创建仓库外独立 worktree（`D:\github\runcast-wt\t-002/003/004`）。
+  - 每个新 worktree 需各自 `npm ci`（main 的 node_modules 不共享、不提交）；测试/门禁都在自己 worktree 内跑。
+  - 交付截止时只把 T-001 的 main 版本视为权威；worktree 的 `.collab` 草稿须合并后才生效。

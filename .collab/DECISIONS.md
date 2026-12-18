@@ -141,3 +141,13 @@
   - AC-07 的定位自动化验收允许 mock `navigator.geolocation`；真实浏览器人工核验授权成功与拒绝提示两条路径。
   - T-006 的验收覆盖面统一为 AC-01 ~ AC-09（含工程门禁）。
 - **影响**：PRD、DESIGN、TASK_BOARD、KICKOFF_PROMPTS 同步措辞；不新增功能。
+
+---
+
+## ADR-012：worktree 移出仓库目录，避免主分支测试重复扫描
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：ADR-010 初版把 worktree 放在仓内 `.worktrees/t-00x`（已 gitignore）。T-001 合入 main 后，在 main 跑 `npm run test` 发现 Vitest 扫描到了 `.worktrees/t-001/src/utils/__tests__/format.test.ts`，出现 2 个测试文件、28 条重复用例（14 正式 + 14 worktree 副本）。这会污染各分支门禁计数，并把并行 worktree 里的半成品测试泄漏到 main/test 结果中。
+- **决策**：worktree 统一改放仓库外同级目录 `D:\github\runcast-wt\t-00x`；分支名 `task/t-00x` 不变。已创建的 `t-001` 用 `git worktree move` 迁移。后续 lead 依此路径建 worktree 并在 DISPATCH_LOG 记录（旧 `.worktrees/` 的 gitignore 保留为历史、不再使用）。本 ADR 仅修订 ADR-010 的 worktree 物理路径，其余规则不变。
+- **影响**：迁移后 main 的 `npm run test` 恢复为 1 个测试文件 / 14 passed；worktree 的 `.git` 指针自动更新；后续子 Agent 的 prompt 使用新路径 `D:\github\runcast-wt\t-00x`。

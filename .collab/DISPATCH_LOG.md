@@ -2,7 +2,7 @@
 
 > 由 **lead** 在 `main` 维护（ADR-010），不属于任何子任务所有者。时间均为 Asia/Shanghai。
 > 模型路由写作 `<provider>/<model>`（DSH subagent）；任务执行细节与验证输出以各条 HANDOFF_LOG 为准。
-> 分支：`task/t-00x`（worktree：`.worktrees/t-00x`，已 gitignore，从派发时的 `main` 创建）。
+> 分支：`task/t-00x`（worktree：`D:\github\runcast-wt\t-00x`，仓库外同级目录见 ADR-012，从派发时的 `main` 创建）。
 
 ---
 
@@ -11,7 +11,7 @@
 | 轮次 | Task | 模型路由（Owner） | 分支 | 基线提交 | 派发时间 | 交付提交 | 状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 0 | Phase 0.5 契约加固 | RunCast Lead / DSH（本会话） | `main` | `3415490` | 2026-12-18 13:31 | `d5de0f2` | DONE |
-| 1 | T-001 工程基座 | DSH subagent / deepseek-official/deepseek-flash（前两次见 E-001/E-002） | `task/t-001` | `470f229`（换模型后 main HEAD） | 2026-12-18 13:46 | 待填 | IN_PROGRESS |
+| 1 | T-001 工程基座 | DSH subagent / deepseek-official/deepseek-flash（前两次见 E-001/E-002） | `task/t-001` | `470f229`（换模型后 main HEAD） | 2026-12-18 13:46 | `6f872d9` + `48d4ca3` | DONE（lead 复核，已合入 `e41a05e`） |
 | 2 | T-002 数据层 | 待定 | `task/t-002` | 待填 | 待填 | 待填 | BLOCKED |
 | 2 | T-003 算法引擎 | 待定 | `task/t-003` | 待填 | 待填 | 待填 | BLOCKED |
 | 2 | T-004 UI 组件库 | 待定 | `task/t-004` | 待填 | 待填 | 待填 | BLOCKED |
@@ -24,6 +24,7 @@
 | 顺序 | 合入提交 | 来源分支 | main 上复跑结果（typecheck / test / build） | 时间 | 备注 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 0 | `3415490` | `main`（基线） | N/A（尚无代码） | 2026-12-18 13:31 | Phase 0 基线 |
+| 1 | `e41a05e` | `task/t-001` | typecheck 0 / test 14 passed（1 file）/ build PASS（worktree 与 main 一致） | 2026-12-18 13:44 | lead 复核 diff（仅 T-001 Owned Files + `.collab`）后 `--no-ff` 合入；合入后 Vitest 曾扫到 `.worktrees/t-001` 测试副本（2 files / 28 tests），按 ADR-012 移出 worktree 后复跑 14 passed |
 
 ## 3. 异常与返修
 
@@ -31,3 +32,4 @@
 | :--- | :--- | :--- | :--- | :--- |
 | E-001 | T-001 | 首次派发 `opencode-go/glm-5.3` 在开工前返回 QUOTA / HTTP 429，无 closing message；检查 worktree 无任何改动（status clean，仍在 737fdd6） | 记录失败原因，保留同一 worktree；更新 Owner 后换 `magpie-anthropic / claude-opus-5.5` 重试 | CLOSED（换模型） |
 | E-002 | T-001 | 第二次派发 `claude-opus-5.5` 后用户要求“不要用那么高端的模型来写码”；已叫停，Agent 报告无提交、仅有未提交 package.json / package-lock.json / node_modules | lead 用 `git clean -fdx` 清理该 worktree（仍 470f229 干净）；记录实测坑：`@testing-library/jest-dom` 最新 8.x 要求 Vitest >=5 与 Vitest 3 ERESOLVE，须锁 ^6.x；改派 `deepseek-official/deepseek-flash` | CLOSED（换便宜模型） |
+| E-003 | T-001（合闸后） | main 上 `npm run test` 扫描到仓内 `.worktrees/t-001/src/.../format.test.ts`，出现 2 files / 28 tests 的重复计数 | 按 ADR-012 用 `git worktree move` 把 t-001 移到 `D:\github\runcast-wt\t-001`；main 复跑 test 恢复 1 file / 14 passed；后续 worktree 一律放仓库外 | CLOSED（已迁移） |

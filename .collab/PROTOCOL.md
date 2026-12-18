@@ -104,7 +104,7 @@
 
 ## 7. 并行执行模式：Git 基线 + 独立 worktree + lead 串行合闸（ADR-010）
 
-1. **权威与分支**：`main` 是唯一集成分支与权威记录；每个任务使用 `task/t-00x` 分支与 `.worktrees/t-00x` worktree（已 gitignore），从当前 `main` 创建。不同时在同一工作目录并行写文件，也不让多个 Agent 直接提交 `main`。
+1. **权威与分支**：`main` 是唯一集成分支与权威记录；每个任务使用 `task/t-00x` 分支与仓库外同级 worktree `D:\github\runcast-wt\t-00x`（ADR-012：不放仓内，避免主分支 Vitest 扫描到 worktree 测试重复计数），从当前 `main` 创建。不同时在同一工作目录并行写文件，也不让多个 Agent 直接提交 `main`。
 2. **派发与认领**：lead 在派发前于 `main` 的 `TASK_BOARD.md` 预登记该任务 `IN_PROGRESS`、Owner（`DSH subagent / <provider/model>`）与 Updated 并提交。执行 Agent 开工前先核对该行；若缺失，自行补填后再改代码。
 3. **执行边界**：Agent 只在自身 worktree 内改本任务 Owned Files 与 `.collab` 状态文件；先在 worktree 内读全必读文档。门禁照旧：在 worktree 内实际运行 `npm run typecheck` / `npm run test` / `npm run build`，并在 HANDOFF_LOG 贴结果摘要。
 4. **提交与分工**：Agent 结束时更新本任务行（DONE 需三命令通过）、PROJECT_STATE、追加 HANDOFF_LOG，并 commit 到自己的分支（`feat|fix|test|docs|chore(T-00x): ...`）；不 push、不合并、不碰主工作目录或其他 worktree。worktree 本地 git 身份由 lead 设为 `T-00x / <模型名>`。lead 维护 `.collab/DISPATCH_LOG.md`。
