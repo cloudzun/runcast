@@ -13,8 +13,8 @@
 | 0 | Phase 0.5 契约加固 | RunCast Lead / DSH（本会话） | `main` | `3415490` | 2026-12-18 13:31 | `d5de0f2` | DONE |
 | 1 | T-001 工程基座 | DSH subagent / deepseek-official/deepseek-flash（前两次见 E-001/E-002） | `task/t-001` | `470f229`（换模型后 main HEAD） | 2026-12-18 13:46 | `6f872d9` + `48d4ca3` | DONE（lead 复核，已合入 `e41a05e`） |
 | 2 | T-002 数据层 | DSH subagent / deepseek-official/deepseek-flash | `task/t-002` | `8aaf364` + claim 提交 | 2026-12-18 13:50 | 待填 | IN_PROGRESS |
-| 2 | T-003 算法引擎 | DSH subagent / magpie/rohaus/copilot/gemini-4-carbon | `task/t-003` | `8aaf364` + claim 提交 | 2026-12-18 13:50 | 待填 | IN_PROGRESS |
-| 2 | T-004 UI 组件库 | DSH subagent / magpie/rohaus/copilot/gemini-4-neon | `task/t-004` | `8aaf364` + claim 提交 | 2026-12-18 13:50 | 待填 | IN_PROGRESS |
+| 2 | T-003 算法引擎 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-carbon 400，见 E-004） | `task/t-003` | `924a8c2` + 改派后 main HEAD | 2026-12-18 13:55 | 待填 | IN_PROGRESS |
+| 2 | T-004 UI 组件库 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-neon 400，见 E-005） | `task/t-004` | `924a8c2` + 改派后 main HEAD | 2026-12-18 13:55 | 待填 | IN_PROGRESS |
 | 3 | T-005 应用总装 | 待定 | `task/t-005` | 待填 | 待填 | 待填 | BLOCKED |
 | 4 | T-006 集成测试 | 待定 | `task/t-006` | 待填 | 待填 | 待填 | BLOCKED |
 | 5 | T-007 独立审查 | 待定 | `task/t-007` | 待填 | 待填 | 待填 | BLOCKED |
@@ -33,3 +33,6 @@
 | E-001 | T-001 | 首次派发 `opencode-go/glm-5.3` 在开工前返回 QUOTA / HTTP 429，无 closing message；检查 worktree 无任何改动（status clean，仍在 737fdd6） | 记录失败原因，保留同一 worktree；更新 Owner 后换 `magpie-anthropic / claude-opus-5.5` 重试 | CLOSED（换模型） |
 | E-002 | T-001 | 第二次派发 `claude-opus-5.5` 后用户要求“不要用那么高端的模型来写码”；已叫停，Agent 报告无提交、仅有未提交 package.json / package-lock.json / node_modules | lead 用 `git clean -fdx` 清理该 worktree（仍 470f229 干净）；记录实测坑：`@testing-library/jest-dom` 最新 8.x 要求 Vitest >=5 与 Vitest 3 ERESOLVE，须锁 ^6.x；改派 `deepseek-official/deepseek-flash` | CLOSED（换便宜模型） |
 | E-003 | T-001（合闸后） | main 上 `npm run test` 扫描到仓内 `.worktrees/t-001/src/.../format.test.ts`，出现 2 files / 28 tests 的重复计数 | 按 ADR-012 用 `git worktree move` 把 t-001 移到 `D:\github\runcast-wt\t-001`；main 复跑 test 恢复 1 file / 14 passed；后续 worktree 一律放仓库外 | CLOSED（已迁移） |
+| E-004 | T-003 | 派发 `magpie/rohaus/copilot/gemini-4-carbon` 后立即失败：INVALID_REQUEST / HTTP 400，无 closing message；worktree clean（仍 924a8c2） | 判为路由不可用；改派 `deepseek-official/deepseek-flash`（便宜且已验证可用）到同一 worktree | CLOSED（换 flash） |
+| E-005 | T-004 | 派发 `magpie/rohaus/copilot/gemini-4-neon` 后同样 INVALID_REQUEST / HTTP 400；worktree clean | 同样改派 `deepseek-official/deepseek-flash` | CLOSED（换 flash） |
+| E-006 | 路由探测 | 用 `magpie/opencode-go/deepseek-v4.1-flash` 做“只回复 OK”探针 → 429 QUOTA，无回复 | 确认 magpie 路由当前不可用；Wave 1 三路统一用 `deepseek-official/deepseek-flash`（跨 Agent、同模型），不再尝试其他昂贵模型写码 | CLOSED |

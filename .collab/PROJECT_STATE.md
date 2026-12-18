@@ -4,7 +4,7 @@
 
 - **项目名称**：RunCast（跑者专属天气预报）
 - **当前阶段**：`Wave 1 — T-002 / T-003 / T-004 三路并行 IN_PROGRESS（独立 worktree，不同模型）`
-- **最后更新时间**：`2026-12-18 13:50`
+- **最后更新时间**：`2026-12-18 13:55`
 - **最后更新者**：`RunCast Lead / DSH`
 
 ---
@@ -16,7 +16,7 @@
 | Phase 0 · 架构与规范 | PRD / SPEC / DESIGN / `.collab/` | **DONE** | 契约已落盘（基线提交 `3415490`） |
 | Phase 0.5 · 契约加固 | Lead / ADR-006~011 + git 基线 | **DONE** | 补齐评分/数据层/UI 边界/基座版本/并行执行/PRD 口径；见 `DECISIONS.md` |
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
-| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **IN_PROGRESS** | T-002 = `deepseek-official/deepseek-flash`；T-003 = `magpie/rohaus/copilot/gemini-4-carbon`；T-004 = `magpie/rohaus/copilot/gemini-4-neon`；各自 worktree `D:\github\runcast-wt\t-002/003/004`（分支 `task/t-002/003/004`），均自 `main` claim 提交创建 |
+| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **IN_PROGRESS** | 三路 Owner 现均为 `deepseek-official/deepseek-flash`（T-002 正常进行中；T-003/T-004 原定 magpie Gemini 路由均 400 未开工，已改派 flash 重试，见 DISPATCH_LOG E-004/E-005）；各自 worktree `D:\github\runcast-wt\t-002/003/004`（分支 `task/t-002/003/004`） |
 | Wave 2 · 应用集成 | `T-005` | **BLOCKED (等 Wave 1)** | Hooks + `App.tsx` 组装 + 选中小时详情条 |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **BLOCKED (等 T-005)** | 集成测试打磨 → 只读独立审查（P0/P1 另开返修项） |
 
@@ -41,7 +41,8 @@
 
 - 无阻塞项；T-001 已由 lead 复核并合入 `main`（`e41a05e`）。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
-- Wave 1 三路各用不同（便宜）模型，须在各自 worktree 内跑全量门禁；三路全部合入后由 lead 在 `main` 统一复跑。若某路 429/失败且无有效改动，lead 记录后换便宜模型重试；有部分改动时先评估再清理/接手。
+- 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路当前都派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
+- Wave 1 三路须在各自 worktree 内跑全量门禁；三路全部合入后由 lead 在 `main` 统一复跑。若某路失败且无有效改动，lead 记录后换可用便宜模型重试；有部分改动时先评估再清理/接手。
 - T-001 接口提示（供 Wave 1/2）：`src/types/index.ts` 与 `src/constants/index.ts` 已聚合 re-export；WMO 常量导出 `WMO_WEATHER_CODES`（28 码 `Record<number, WmoWeatherInfo>`）、`UNKNOWN_WEATHER_INFO`、`getWeatherInfo(code)`（未知码返回中文「未知天气」兜底）；`PRESET_CITIES` 为 `City[]`，`DEFAULT_CITY` 即北京；format 函数严格按 SPEC 5.6（en dash `–` U+2013）。
 - `T-007` 只读；P0/P1 由 lead 另开 `T-008` 返修项。
 
