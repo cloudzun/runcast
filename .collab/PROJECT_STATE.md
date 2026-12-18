@@ -3,9 +3,9 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 4 — T-008 DONE，等待 lead 复核合入（T-007 CHANGES_REQUESTED 的唯一 P1-1 已修复：PRD F6 每日摘要已补最大 UV 与日出–日落；ADR-013）`
-- **最后更新时间**：`2026-12-18 14:52`
-- **最后更新者**：`DSH subagent / deepseek-official/deepseek-flash`
+- **当前阶段**：`Wave 4 — T-008 已由 lead 复核并合入 main（6fde5db）；P1-1 已修复（每日最大 UV + 日出–日落）；等待 lead 真实浏览器最终验收（T-009 可选 P2 暂缓）`
+- **最后更新时间**：`2026-12-18 14:55`
+- **最后更新者**：`RunCast Lead / DSH`
 
 ---
 
@@ -19,7 +19,7 @@
 | Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
 | Wave 2 · 应用集成 | `T-005` | **DONE** | Owner `deepseek-flash`；`src/hooks/**` + `src/App.tsx`；交付 `e581d36` + `86c00b0`；lead 复核三条门禁通过后合入 main（merge `ae19fbe`，无冲突）；main 合并后 15 files / 470 tests 全绿 |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **DONE（结论 CHANGES_REQUESTED）** | T-006 `task/t-006 @ 0779cc1`（merge `c410294`）；T-007 `task/t-007 @ b322224`（merge `3002165`）只读审查，P0=0 / P1=1 / P2=7，报告 `.collab/REVIEW_REPORT.md` |
-| Wave 4 · 审查返修 | `T-008`（必须）/ `T-009`（可选） | **T-008 DONE（等待 lead 复核合入）；T-009 READY** | T-008：`task/t-008 @ 8f9f4f4`（代码/测试提交）+ 状态同步提交，Owner `DSH subagent / deepseek-official/deepseek-flash`，worktree `D:\github\runcast-wt\t-008`；按 ADR-013 让 `DailyForecast` 每行展示当日最大 UV（数值 + 等级文字）与日出–日落（Props 不变），自测三条门禁全绿（17 files / 517 tests）；T-009 可选 P2 打包保持 READY 未动 |
+| Wave 4 · 审查返修 | `T-008`（必须）/ `T-009`（可选） | **T-008 DONE（P1-1 已修复）；T-009 READY 暂缓** | T-008 `task/t-008 @ 8f9f4f4`（+ `17aca21`，merge `6fde5db`）补 `DailyForecast` 每日最大 UV 与日出–日落；main 517 passed / 17 files、typecheck/build 全绿；T-007 的 7 条 P2 非阻塞，T-009 可选打包未纳入本次交付（lead 暂缓，记入 backlog） |
 
 ---
 
@@ -61,7 +61,7 @@
 
 ## 3. 当前阻塞项 / 已知风险
 
-- **T-008 DONE，等待 lead 复核合入（项目尚未最终验收）**：T-007 CHANGES_REQUESTED 的唯一 P1-1 已修复——`DailyForecast` 每行已展示当日最大 UV（数值 + 等级文字）与日出–日落（ADR-013；Props 不变）；T-008 三条门禁绿（**517 passed / 17 files**），并在 Chrome 实测 375/768/1024/1280px 无横向溢出。仍需 lead 复核 diff、复跑门禁、`--no-ff` 合入 main 并在真实浏览器复测后才可收尾；T-007 的 7 条 P2 未处理（非阻塞，T-009 READY 未动）。
+- **T-008 lead 复核（2026-12-18 14:52）**：`task/t-008`（`8f9f4f4` + `17aca21`）仅改 `DailyForecast.tsx`、两级测试与 `.collab`；lead 在 worktree 与 main 复跑 typecheck 0 / test **517 passed（17 files）** / build PASS（CSS 28.77 kB / JS 258.30 kB）；`--no-ff` 合入 main（`6fde5db`）。P1-1 已关闭。T-007 的 7 条 P2 未处置（非阻塞）；T-009 可选打包暂缓。项目尚待 lead 真实浏览器最终验收（含 UV/日照新列在 375/768/1024/1280px 的实测）。
 - T-001 ~ T-006 均已由 lead 复核并合入 `main`；T-007 只读独立审查已完成（不同模型 Claude Sonnet 5.5，仅写 REVIEW_REPORT.md 与状态文件、不改源码）。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路与 T-005 均派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
@@ -91,6 +91,6 @@
 
 ## 4. 下一步推荐动作
 
-- lead 复核 T-008（`task/t-008 @ 8f9f4f4`）：diff 应仅 `src/components/DailyForecast.tsx`、`src/components/__tests__/timeline-daily.test.tsx`、`src/__tests__/App.integration.test.tsx` 与 `.collab` 状态文件（Props 不变、未改 types/engine/services/hooks/App/docs/package）；在 worktree 复跑 `npm run typecheck` / `npm run test`（期望 **17 files / 517 passed**）/ `npm run build` → 真实浏览器复测 375/768/1024/1280px 横向溢出与视觉/无障碍 → `--no-ff` 合入 main → main 复跑门禁 → 更新 REVIEW_REPORT / 状态并收尾。
-- T-009 可选 P2 打包暂未派发；T-008 合入后由 lead 决定是否采纳（可低成本处理 favicon 404、风向角度、选中小时按时间保存等；非阻塞）。
-- lead 最终验收：真实浏览器复测 375 / 768 / 1024 / 1280 px 无横向溢出、按钮可点击与无障碍、真实 Open-Meteo 数据链路与耗时、截图留档；随后更新 README / PROJECT_STATE / HANDOFF 并汇总。
+- lead 最终验收（真实浏览器）：用 `npm run dev` 启动主仓并打开页面，检查真实 Open-Meteo 数据、评分/最佳窗口/建议/AQI/逐时/7 日的渲染、选中小时详情、配速档位、城市搜索/收藏、375/768/1024/1280 px 的 `scrollWidth === clientWidth` 与 DOM/文字无截断，以及 T-008 新增的「紫外线 / 日照」列在桌面与手机均可见；记录 AC-01 实际耗时与 console 错误（favicon 404 为已知 P2）。
+- 最终验收通过后：写 `.collab/ACCEPTANCE.md` 留档（门禁实测、截图路径、AC 对照、已知 P2/延后项），更新 PROJECT_STATE / HANDOFF_LOG / README 状态；`.collab/REVIEW_REPORT.md` 保留 T-007 历史结论，并在验收记录中写清 P1-1 已由 T-008 关闭。
+- T-009（可选 P2 打包：favicon 404、风向角度、选中小时按时间保存、空洞窗口等）lead 决定本次暂缓（非阻塞）；如后续采纳再开 worktree 派发，不得影响当前验收。

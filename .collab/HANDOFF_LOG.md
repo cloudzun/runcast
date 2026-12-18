@@ -425,3 +425,21 @@
   - lead 复核 diff 应仅 3 个 `src` 文件 + `.collab` 状态文件；复跑三条门禁期望 typecheck 0 / test **17 files / 517 passed** / build PASS（CSS / JS hash 因新增类变化属正常）。
   - lead 在真实浏览器复测 375 / 768 / 1024 / 1280px（本 Agent 已实测通过，仍请 lead 最终确认）与视觉 / 无障碍；`REVIEW_REPORT.md` 未改（P1-1 状态由 lead 处理）。
   - 已知遗留：T-007 的 7 条 P2 仍未处理（非阻塞）；`T-009` 保持 READY 未动。
+
+---
+
+### [2026-12-18 14:52] T-008 · lead 复核 / 合闸 · DONE（P1-1 已修复）
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ 6fde5db`（merge `task/t-008`；修复 `8f9f4f4` + 状态 `17aca21`）
+- **完成内容**:
+  - 复核 diff：仅 `src/components/DailyForecast.tsx`、`src/components/__tests__/timeline-daily.test.tsx`、`src/__tests__/App.integration.test.tsx` 与 `.collab`；lead 在 `D:\github\runcast-wt\t-008` 与合并后的 main 复跑 typecheck 0 / test **517 passed（17 files，505 + daily 12）** / build PASS（CSS 28.77 kB / JS 258.30 kB）。
+  - P1-1 修复：DailyForecast 每行展示当日最大 UV（数值 ≤1 位小数 + 低/中等/高/极高文字）与日出–日落（en dash `–`，缺失 `--:--`）；桌面第 6 列「紫外线 / 日照」、移动端 flex-wrap 行内可见；`aria-hidden` 表头 7 列同步；Props / 类型 / engine / services 未改；ADR-013 已合。
+  - `--no-ff` 无冲突合入 main（`6fde5db`），main 复跑同结果全绿。T-007 其余 7 条 P2 非阻塞（T-009 可选 READY，暂未采纳）；T-007 的 CHANGES_REQUESTED 所要求 P1 已关闭，待 lead 真实浏览器最终验收。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（517 passed / 17 files）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: 无新增（沿用 ADR-013）
+- **留给下一棒的注意事项**:
+  - lead 最终验收：真实浏览器 375 / 768 / 1024 / 1280px、新 UV/日照列无横向溢出与可见性、真实 Open-Meteo 联网耗时、按钮可达性、定位授权/拒绝路径；截图留档。
+  - T-009（P2 打包：favicon 404、风向角度、选中小时按时间、空洞窗口等）为可选非阻塞项，当前未派发；最终交付需在 `.collab/PROJECT_STATE.md` / 验收记录中明确列出未采纳项。
