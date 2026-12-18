@@ -29,7 +29,7 @@
 
 | ID | 任务名 | Wave | 状态 | 依赖 | Owner (`Agent / Model`) | Updated |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T-001` | 工程脚手架、公共类型与常量工具 | Wave 0 | `IN_PROGRESS` | 无 | `DSH subagent / opencode-go/glm-5.3` | `2026-12-18 13:36` |
+| `T-001` | 工程脚手架、公共类型与常量工具 | Wave 0 | `IN_PROGRESS` | 无 | `DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-opus-5.5` | `2026-12-18 13:42` |
 | `T-002` | Open-Meteo 服务层、缓存与本地存储 | Wave 1 | `BLOCKED` | `T-001` | `-` | `2026-12-18 13:25` |
 | `T-003` | 跑步智能算法引擎与全量单测 | Wave 1 | `BLOCKED` | `T-001` | `-` | `2026-12-18 13:25` |
 | `T-004` | 跑者天气 UI 组件库（纯展示） | Wave 1 | `BLOCKED` | `T-001` | `-` | `2026-12-18 13:25` |

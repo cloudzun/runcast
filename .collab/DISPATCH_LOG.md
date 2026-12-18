@@ -11,7 +11,7 @@
 | 轮次 | Task | 模型路由（Owner） | 分支 | 基线提交 | 派发时间 | 交付提交 | 状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 0 | Phase 0.5 契约加固 | RunCast Lead / DSH（本会话） | `main` | `3415490` | 2026-12-18 13:31 | `d5de0f2` | DONE |
-| 1 | T-001 工程基座 | DSH subagent / opencode-go/glm-5.3 | `task/t-001` | `d5de0f2`（claim 提交见 main HEAD） | 2026-12-18 13:36 | 待填 | IN_PROGRESS |
+| 1 | T-001 工程基座 | DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-opus-5.5（首次 glm-5.3 429，见 E-001） | `task/t-001` | `737fdd6` → 换模型后 main HEAD | 2026-12-18 13:42 | 待填 | IN_PROGRESS |
 | 2 | T-002 数据层 | 待定 | `task/t-002` | 待填 | 待填 | 待填 | BLOCKED |
 | 2 | T-003 算法引擎 | 待定 | `task/t-003` | 待填 | 待填 | 待填 | BLOCKED |
 | 2 | T-004 UI 组件库 | 待定 | `task/t-004` | 待填 | 待填 | 待填 | BLOCKED |
@@ -29,4 +29,4 @@
 
 | 编号 | 关联 Task | 现象 / 证据 | 处理 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| - | - | - | - | - |
+| E-001 | T-001 | 首次派发 `opencode-go/glm-5.3` 在开工前返回 QUOTA / HTTP 429，无 closing message；检查 worktree 无任何改动（status clean，仍在 737fdd6） | 记录失败原因，保留同一 worktree；更新 Owner 后换 `magpie-anthropic / claude-opus-5.5` 重试 | CLOSED（换模型） |
