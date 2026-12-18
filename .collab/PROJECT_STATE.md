@@ -16,7 +16,7 @@
 | Phase 0 · 架构与规范 | PRD / SPEC / DESIGN / `.collab/` | **DONE** | 契约已落盘（基线提交 `3415490`） |
 | Phase 0.5 · 契约加固 | Lead / ADR-006~011 + git 基线 | **DONE** | 补齐评分/数据层/UI 边界/基座版本/并行执行/PRD 口径；见 `DECISIONS.md` |
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
-| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，已由 lead 复核并合入）；三路均 lead 复核三条门禁通过 |
+| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
 | Wave 2 · 应用集成 | `T-005` | **READY** | Hooks + `App.tsx` 组装 + 选中小时详情条；依赖 T-002/T-003/T-004 全部 DONE |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **BLOCKED (等 T-005)** | 集成测试打磨 → 只读独立审查（P0/P1 另开返修项） |
 
@@ -36,7 +36,7 @@
 - **lead 合闸复核（2026-12-18 13:44）**：worktree 内 lead 复跑 typecheck 0 / test 14 passed / build PASS；`git merge --no-ff task/t-001` 生成 `e41a05e`；main 安装依赖后复跑三条门禁均为 0（test：1 file / 14 passed）。注：合闸初测时 Vitest 把仓内 `.worktrees/t-001` 副本也扫进来（2 files / 28 tests），按 ADR-012 移出后已恢复正确计数。
 - **T-002 复核（2026-12-18 13:54）**：`task/t-002`（`3e04686` + `e20d099`）仅改 `src/services/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **138 passed（4 files，format 14 + services 124）** / build PASS；合并 `main` 后复跑同结果。API 导出提示见下方风险区的 T-002 条与 HANDOFF_LOG。
 - **T-003 复核（2026-12-18 13:58）**：`task/t-003`（`00d4d6a` + `b898d4e`）仅改 `src/engine/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **289 passed（7 files，format 14 + engine 275）** / build PASS；已合入 main。G1–G4 黄金用例已写入单测并锁定；接口约定见 HANDOFF_LOG T-003。
-- **T-004 复核（2026-12-18 14:03）**：`task/t-004`（`100c947` + `a6213c9`）仅改 `src/components/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **47 passed（4 files，format 14 + components 33）** / build PASS；已合入 main（合并后 main 累计门禁结果见 DISPATCH_LOG）。
+- **T-004 复核（2026-12-18 14:03）**：`task/t-004`（`100c947` + `a6213c9`）仅改 `src/components/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **47 passed（4 files，format 14 + components 33）** / build PASS；合并后 main 复跑 typecheck 0 / test **446 passed（13 files）** / build PASS。已合入 main（merge `3a34e69`）。
 
 ---
 

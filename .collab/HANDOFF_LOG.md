@@ -224,3 +224,21 @@
   - `DailyForecast` 只展示前 7 条，多于 7 条 slice；非法日期显示「星期未知」+ 原字符串；非有限温度显示「温度暂缺」。
   - 当前 `npm run build` 仍只打包 T-001 占位 App（T-005 才接入组件）；组件 Tailwind 类已被扫描进 CSS（`ui/gradeStyles.ts` 等为静态完整类名，后续请勿改成动态拼接，否则 JIT 不生成）。
   - 本分支只在 worktree 内提交，未 push、未合并 main、未删除 worktree；等待 lead 复核 diff（应仅 `src/components/**` + `.collab` 三文件）并复跑三条门禁后 `--no-ff` 合入。
+
+---
+
+### [2026-12-18 14:03] T-004 · lead 复核 / 合闸 · DONE
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ 3a34e69`（merge `task/t-004`；功能 `100c947` + 状态 `a6213c9`）
+- **完成内容**:
+  - 复核 diff：仅 `src/components/**` 与 `.collab`；lead 在 `D:\github\runcast-wt\t-004` 复跑 typecheck 0 / test 47 passed（4 files）/ build PASS；合入 main 后累计 typecheck 0 / test **446 passed（13 files = format 14 + services 124 + engine 275 + components 33）** / build PASS。
+  - 解决 `.collab` 三文件冲突：HANDOFF_LOG 追加 T-004 块并保留此前全部条目；TASK_BOARD 更新 T-004 DONE、T-005 READY；PROJECT_STATE 更新 Wave 1 全部合入与 T-004 复核结果。
+  - Wave 1 收尾：T-002 / T-003 / T-004 均已 lead 复核三条门禁且合入 main；T-005 依赖满足，已解锁 READY。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（worktree 47 passed / main 合并后 446 passed / 13 files）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: 无
+- **留给下一棒的注意事项**:
+  - T-005（Wave 2）为唯一就绪任务；lead 即将以独立 worktree 派发（便宜模型 flash），按 ADR-010 预登记后开工。
+  - T-005 组装 `App.tsx/main.tsx/index.css` 时可导入 `@/components`、`@/engine`、`@/services`；注意 `CityManager.onSearchCities` 直通 `searchCities` 不重复防抖、选中小时详情条由 App 层渲染、`lastUpdatedAt` 传毫秒时间戳。

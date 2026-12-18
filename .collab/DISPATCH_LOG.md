@@ -14,7 +14,7 @@
 | 1 | T-001 工程基座 | DSH subagent / deepseek-official/deepseek-flash（前两次见 E-001/E-002） | `task/t-001` | `470f229`（换模型后 main HEAD） | 2026-12-18 13:46 | `6f872d9` + `48d4ca3` | DONE（lead 复核，已合入 `e41a05e`） |
 | 2 | T-002 数据层 | DSH subagent / deepseek-official/deepseek-flash | `task/t-002` | `924a8c2`（claim） | 2026-12-18 13:50 | `3e04686` + `e20d099` | DONE（lead 复核，已合入 `b459731`） |
 | 2 | T-003 算法引擎 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-carbon 400，见 E-004） | `task/t-003` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `00d4d6a` + `b898d4e` | DONE（lead 复核，已合入 `ba3e990`） |
-| 2 | T-004 UI 组件库 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-neon 400，见 E-005） | `task/t-004` | `924a8c2` + 改派后 main HEAD | 2026-12-18 13:55 | 待填 | IN_PROGRESS |
+| 2 | T-004 UI 组件库 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-neon 400，见 E-005） | `task/t-004` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `100c947` + `a6213c9` | DONE（lead 复核，已合入 `3a34e69`） |
 | 3 | T-005 应用总装 | 待定 | `task/t-005` | 待填 | 待填 | 待填 | BLOCKED |
 | 4 | T-006 集成测试 | 待定 | `task/t-006` | 待填 | 待填 | 待填 | BLOCKED |
 | 5 | T-007 独立审查 | 待定 | `task/t-007` | 待填 | 待填 | 待填 | BLOCKED |
@@ -27,6 +27,7 @@
 | 1 | `e41a05e` | `task/t-001` | typecheck 0 / test 14 passed（1 file）/ build PASS（worktree 与 main 一致） | 2026-12-18 13:44 | lead 复核 diff（仅 T-001 Owned Files + `.collab`）后 `--no-ff` 合入；合入后 Vitest 曾扫到 `.worktrees/t-001` 测试副本（2 files / 28 tests），按 ADR-012 移出 worktree 后复跑 14 passed |
 | 2 | `b459731` | `task/t-002` | typecheck 0 / test **138 passed（4 files）** / build PASS（worktree 与 main 一致） | 2026-12-18 13:54 | lead 复核 diff（仅 `src/services/**` + `.collab`）后 `--no-ff` 合入；`.collab` 的 PROJECT_STATE / TASK_BOARD 冲突由 lead 解决（保留 T-002 DONE 与 T-003/004 的 flash 改派结果）；合入后 main 门禁全绿 |
 | 3 | `ba3e990` | `task/t-003` | typecheck 0 / test **413 passed（10 files，format 14 + services 124 + engine 275）** / build PASS（worktree 与 main 一致） | 2026-12-18 13:58 | lead 复核 diff（仅 `src/engine/**` + `.collab`）后 `--no-ff` 合入；冲突由 lead 手工合并：HANDOFF_LOG 追加 T-003 块，PROJECT_STATE/TASK_BOARD 更新 T-003 DONE，保留 T-002 记录；合入后 main 门禁全绿（worktree 为 7 files / 289 tests，合并后累计 10 files / 413 tests） |
+| 4 | `3a34e69` | `task/t-004` | typecheck 0 / test **446 passed（13 files，format 14 + services 124 + engine 275 + components 33）** / build PASS（worktree 47 passed / 4 files，合入后累计 446 / 13 files） | 2026-12-18 14:03 | lead 复核 diff（仅 `src/components/**` + `.collab`）后 `--no-ff` 合入；冲突由 lead 手工合并：HANDOFF_LOG 追加 T-004 块，TASK_BOARD 更新 T-004 DONE + T-005 READY，PROJECT_STATE 记录 Wave 1 全部合入；合入后 main 门禁全绿 |
 
 ## 3. 异常与返修
 
