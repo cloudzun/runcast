@@ -12,9 +12,9 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 0 | Phase 0.5 契约加固 | RunCast Lead / DSH（本会话） | `main` | `3415490` | 2026-12-18 13:31 | `d5de0f2` | DONE |
 | 1 | T-001 工程基座 | DSH subagent / deepseek-official/deepseek-flash（前两次见 E-001/E-002） | `task/t-001` | `470f229`（换模型后 main HEAD） | 2026-12-18 13:46 | `6f872d9` + `48d4ca3` | DONE（lead 复核，已合入 `e41a05e`） |
-| 2 | T-002 数据层 | 待定 | `task/t-002` | 待填 | 待填 | 待填 | BLOCKED |
-| 2 | T-003 算法引擎 | 待定 | `task/t-003` | 待填 | 待填 | 待填 | BLOCKED |
-| 2 | T-004 UI 组件库 | 待定 | `task/t-004` | 待填 | 待填 | 待填 | BLOCKED |
+| 2 | T-002 数据层 | DSH subagent / deepseek-official/deepseek-flash | `task/t-002` | `8aaf364` + claim 提交 | 2026-12-18 13:50 | 待填 | IN_PROGRESS |
+| 2 | T-003 算法引擎 | DSH subagent / magpie/rohaus/copilot/gemini-4-carbon | `task/t-003` | `8aaf364` + claim 提交 | 2026-12-18 13:50 | 待填 | IN_PROGRESS |
+| 2 | T-004 UI 组件库 | DSH subagent / magpie/rohaus/copilot/gemini-4-neon | `task/t-004` | `8aaf364` + claim 提交 | 2026-12-18 13:50 | 待填 | IN_PROGRESS |
 | 3 | T-005 应用总装 | 待定 | `task/t-005` | 待填 | 待填 | 待填 | BLOCKED |
 | 4 | T-006 集成测试 | 待定 | `task/t-006` | 待填 | 待填 | 待填 | BLOCKED |
 | 5 | T-007 独立审查 | 待定 | `task/t-007` | 待填 | 待填 | 待填 | BLOCKED |
