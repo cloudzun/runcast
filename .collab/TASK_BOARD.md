@@ -186,3 +186,5 @@
   5. P2-5：Hero 因子区可见化前 1–2 项 `detail`；统一 AQI 101–150 命名（轻度敏感）。
   6. P2-6：CityManager 焦点陷阱 / `isWeatherCacheFresh` 增 `age >= 0` / 触控面积 44px / 详情条 `aria-live` 等。
 - **验收**：对被采纳的每一项补单测/断言；三条门禁全绿；不得改 `package*.json`、不新增依赖。
+
+> **lead 处置（2026-12-18 14:56）**：本次交付不派发 T-009，保持 `READY` 作为非阻塞 backlog；7 条 P2 记录于 `.collab/REVIEW_REPORT.md` 与 `.collab/ACCEPTANCE.md`。T-001 ~ T-008 均已 DONE；最终验收 PASS。

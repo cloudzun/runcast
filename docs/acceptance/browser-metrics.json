@@ -1,0 +1,181 @@
+{
+  "url": "http://127.0.0.1:5197/",
+  "title": "RunCast 跑者天气",
+  "timeToDashboardMs": 2215,
+  "httpStatus": 200,
+  "metrics": [
+    {
+      "label": "1280",
+      "width": 1280,
+      "height": 900,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "pageHorizontalOverflow": false,
+      "outsideViewportCount": 0,
+      "dailyRows": 7,
+      "dailyHasUv": true,
+      "dailyHasSunriseSunset": true,
+      "dailyClippedCount": 0,
+      "dashboard": true,
+      "pageHeight": 3217,
+      "headerButtons": [
+        {
+          "label": "选择城市，当前城市：北京",
+          "w": 92,
+          "h": 36
+        },
+        {
+          "label": "定位当前位置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "收藏当前城市",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "刷新天气",
+          "w": 36,
+          "h": 36
+        }
+      ]
+    },
+    {
+      "label": "1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "pageHorizontalOverflow": false,
+      "outsideViewportCount": 0,
+      "dailyRows": 7,
+      "dailyHasUv": true,
+      "dailyHasSunriseSunset": true,
+      "dailyClippedCount": 0,
+      "dashboard": true,
+      "pageHeight": 3322,
+      "headerButtons": [
+        {
+          "label": "选择城市，当前城市：北京",
+          "w": 92,
+          "h": 36
+        },
+        {
+          "label": "定位当前位置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "收藏当前城市",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "刷新天气",
+          "w": 36,
+          "h": 36
+        }
+      ]
+    },
+    {
+      "label": "768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "pageHorizontalOverflow": false,
+      "outsideViewportCount": 0,
+      "dailyRows": 7,
+      "dailyHasUv": true,
+      "dailyHasSunriseSunset": true,
+      "dailyClippedCount": 0,
+      "dashboard": true,
+      "pageHeight": 4365,
+      "headerButtons": [
+        {
+          "label": "选择城市，当前城市：北京",
+          "w": 92,
+          "h": 36
+        },
+        {
+          "label": "定位当前位置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "收藏当前城市",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "刷新天气",
+          "w": 36,
+          "h": 36
+        }
+      ]
+    },
+    {
+      "label": "375",
+      "width": 375,
+      "height": 812,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "pageHorizontalOverflow": false,
+      "outsideViewportCount": 0,
+      "dailyRows": 7,
+      "dailyHasUv": true,
+      "dailyHasSunriseSunset": true,
+      "dailyClippedCount": 0,
+      "dashboard": true,
+      "pageHeight": 6171,
+      "headerButtons": [
+        {
+          "label": "选择城市，当前城市：北京",
+          "w": 92,
+          "h": 36
+        },
+        {
+          "label": "定位当前位置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "收藏当前城市",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "label": "刷新天气",
+          "w": 36,
+          "h": 36
+        }
+      ]
+    }
+  ],
+  "interaction": {
+    "hourlyClick": {
+      "clicked": true,
+      "before": {
+        "idx": "0",
+        "time": "2026-12-18T14:00"
+      },
+      "after": {
+        "idx": "1",
+        "time": "2026-12-18T15:00",
+        "text": "选中小时详情 15:00 阴天 · 白天 跑步适宜度 38 较差 体感 -4°C 露点 -17°C UV 1 AQI 147 降水概率 0% 风速 7 km/h 该小时穿衣速览 体感约 -4°C，体感严寒，分层锁温并减少裸露皮肤。 上装：保暖排汗内层 / 抓绒中层 / 防风软壳外"
+      }
+    },
+    "paceClick": {
+      "clicked": true,
+      "pressed": [
+        "4:30"
+      ]
+    }
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": []
+}

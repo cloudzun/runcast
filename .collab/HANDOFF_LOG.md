@@ -443,3 +443,22 @@
 - **留给下一棒的注意事项**:
   - lead 最终验收：真实浏览器 375 / 768 / 1024 / 1280px、新 UV/日照列无横向溢出与可见性、真实 Open-Meteo 联网耗时、按钮可达性、定位授权/拒绝路径；截图留档。
   - T-009（P2 打包：favicon 404、风向角度、选中小时按时间、空洞窗口等）为可选非阻塞项，当前未派发；最终交付需在 `.collab/PROJECT_STATE.md` / 验收记录中明确列出未采纳项。
+
+---
+
+### [2026-12-18 14:56] Final Acceptance · PASS（T-001 ~ T-008 交付完成）
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ 6fde5db`（最终代码，T-008 合并）+ 验收/文档提交（`8394c06` 及随后本记录提交；仅文档/截图，不改代码）
+- **完成内容**:
+  - T-001 ~ T-008 全部 DONE 并合入 main（其中 T-007 独立审查 `claude-sonnet-5.5` 结论 CHANGES_REQUESTED，P1-1 已由 T-008 `deepseek-flash` 修复并经 lead 复核合入；其余 P2 非阻塞）。
+  - 真实浏览器最终验收（Chrome 159.0.8154.110 + 真实 Open-Meteo，Vite dev `127.0.0.1:5197`）：首屏 dashboard **2215 ms**；375/768/1024/1280 四档 `scrollWidth === clientWidth`、越界 0、daily 7 行均含 UV 与日出–日落、无裁切；逐时点击 14:00→15:00 联动、配速 4:30 `aria-pressed`、真实搜索「青岛」切换、真实定位授权成功（当前位置）与拒绝提示（指定中文文案）均通过；console 仅 1 条已知 `/favicon.ico` 404（P2-1），pageerror 0、requestfailed 0。
+  - 留档：`.collab/ACCEPTANCE.md`、`docs/acceptance/{desktop-1280-top,desktop-1280-daily,mobile-375-top,mobile-375-daily}.png`、`browser-metrics.json`、`browser-interactions.json`；README 更新当前状态/新会话提示词；`.collab/prompts/NEXT_SESSION.md` 新建。
+  - lead 决定：T-009 可选 P2 打包本次暂缓（保持 READY 作为 backlog，未纳入本次交付；7 条 P2 见 REVIEW_REPORT）。项目当前无阻塞。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（**17 files / 517 tests passed**）
+  - `npm run build`: PASS（2276 modules；CSS 28.77 kB / JS 258.30 kB）
+- **契约偏差 / 新增 ADR**: ADR-013（PRD F6 每日最大 UV / 日出–日落补回；DESIGN §3、SPEC §6 已同步）
+- **留给下一棒的注意事项**:
+  - 新会话先读 `.collab/prompts/NEXT_SESSION.md` 的启动 Prompt；当前已验收，默认停手等用户下一步；如继续 T-009 先向 lead 报范围并按 ADR-010 建 worktree（`task/t-009`）。
+  - 未处置的非阻塞项：favicon 404、选中小时状态语义、空洞窗口、风向角度、因子触屏详情/AQI 命名、a11y/缓存健壮性、测试局限（REVIEW_REPORT P2-1 ~ P2-7）。

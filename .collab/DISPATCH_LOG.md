@@ -44,3 +44,9 @@
 | E-004 | T-003 | 派发 `magpie/rohaus/copilot/gemini-4-carbon` 后立即失败：INVALID_REQUEST / HTTP 400，无 closing message；worktree clean（仍 924a8c2） | 判为路由不可用；改派 `deepseek-official/deepseek-flash`（便宜且已验证可用）到同一 worktree | CLOSED（换 flash） |
 | E-005 | T-004 | 派发 `magpie/rohaus/copilot/gemini-4-neon` 后同样 INVALID_REQUEST / HTTP 400；worktree clean | 同样改派 `deepseek-official/deepseek-flash` | CLOSED（换 flash） |
 | E-006 | 路由探测 | 用 `magpie/opencode-go/deepseek-v4.1-flash` 做“只回复 OK”探针 → 429 QUOTA，无回复 | 确认 magpie 路由当前不可用；Wave 1 三路统一用 `deepseek-official/deepseek-flash`（跨 Agent、同模型），不再尝试其他昂贵模型写码 | CLOSED |
+
+## 4. lead 最终验收（2026-12-18 14:56）
+
+- **结论：PASS**（`.collab/ACCEPTANCE.md`）。最终代码 `main @ 6fde5db`；typecheck 0 / test 17 files · 517 passed / build PASS；真实 Chrome 159 + 真实 Open-Meteo 验收通过（首屏 2215 ms，375/768/1024/1280 无横向溢出，daily UV/日照可见，搜索/定位/配速/逐时交互通过）。
+- T-001 ~ T-008 全部 DONE 并合入 main；T-007 的 P1-1 已由 T-008 修复关闭；7 条 P2 非阻塞，T-009 可选打包 lead 决定暂缓（保持 READY 作为 backlog，未纳入本次交付）。
+- 模型使用记录：T-001~T-006、T-008 由便宜模型 `deepseek-official/deepseek-flash` 编写；T-007 由 `claude-sonnet-5.5` 做只读审查（不写码）。`opencode-go` / `magpie` 路由尝试均失败（见 E-001~E-006），Opus 写码尝试已按用户要求叫停并清理。

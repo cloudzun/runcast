@@ -3,8 +3,8 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 4 — T-008 已由 lead 复核并合入 main（6fde5db）；P1-1 已修复（每日最大 UV + 日出–日落）；等待 lead 真实浏览器最终验收（T-009 可选 P2 暂缓）`
-- **最后更新时间**：`2026-12-18 14:55`
+- **当前阶段**：`DONE — lead 最终验收 PASS（2026-12-18 14:56）；T-001 ~ T-008 全部完成并合入 main；README / ACCEPTANCE / HANDOFF 已收尾；T-009 可选 P2 暂缓（非阻塞 backlog）`
+- **最后更新时间**：`2026-12-18 14:56`
 - **最后更新者**：`RunCast Lead / DSH`
 
 ---
@@ -62,6 +62,7 @@
 ## 3. 当前阻塞项 / 已知风险
 
 - **T-008 lead 复核（2026-12-18 14:52）**：`task/t-008`（`8f9f4f4` + `17aca21`）仅改 `DailyForecast.tsx`、两级测试与 `.collab`；lead 在 worktree 与 main 复跑 typecheck 0 / test **517 passed（17 files）** / build PASS（CSS 28.77 kB / JS 258.30 kB）；`--no-ff` 合入 main（`6fde5db`）。P1-1 已关闭。T-007 的 7 条 P2 未处置（非阻塞）；T-009 可选打包暂缓。项目尚待 lead 真实浏览器最终验收（含 UV/日照新列在 375/768/1024/1280px 的实测）。
+- **lead 最终验收（2026-12-18 14:56）**：**PASS**。真实 Chrome 159 + 真实 Open-Meteo：首屏 dashboard 耗时 **2215 ms**（≤3s 目标）；375/768/1024/1280 四档 `scrollWidth === clientWidth`、无越界/裁切、daily 7 行均显示 UV 与日出–日落；逐时点选 14:00→15:00 联动、配速 4:30 `aria-pressed`、真实搜索青岛并切换、真实定位授权成功（当前位置）与拒绝提示均实测通过。console 仅已知 favicon 404（P2-1），pageerror 0。留档 `.collab/ACCEPTANCE.md` 与 `docs/acceptance/*`（4 张截图 + 2 份 JSON）。T-007 的 P1-1 已由 T-008 关闭；7 条 P2 未处置（非阻塞，T-009 可选暂缓）。
 - T-001 ~ T-006 均已由 lead 复核并合入 `main`；T-007 只读独立审查已完成（不同模型 Claude Sonnet 5.5，仅写 REVIEW_REPORT.md 与状态文件、不改源码）。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路与 T-005 均派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
@@ -89,8 +90,8 @@
 
 ---
 
-## 4. 下一步推荐动作
+## 4. 下一步推荐动作（交付后）
 
-- lead 最终验收（真实浏览器）：用 `npm run dev` 启动主仓并打开页面，检查真实 Open-Meteo 数据、评分/最佳窗口/建议/AQI/逐时/7 日的渲染、选中小时详情、配速档位、城市搜索/收藏、375/768/1024/1280 px 的 `scrollWidth === clientWidth` 与 DOM/文字无截断，以及 T-008 新增的「紫外线 / 日照」列在桌面与手机均可见；记录 AC-01 实际耗时与 console 错误（favicon 404 为已知 P2）。
-- 最终验收通过后：写 `.collab/ACCEPTANCE.md` 留档（门禁实测、截图路径、AC 对照、已知 P2/延后项），更新 PROJECT_STATE / HANDOFF_LOG / README 状态；`.collab/REVIEW_REPORT.md` 保留 T-007 历史结论，并在验收记录中写清 P1-1 已由 T-008 关闭。
-- T-009（可选 P2 打包：favicon 404、风向角度、选中小时按时间保存、空洞窗口等）lead 决定本次暂缓（非阻塞）；如后续采纳再开 worktree 派发，不得影响当前验收。
+- 本次交付完成：T-001 ~ T-008 全部 DONE 并合入 main；独立审查 P1-1 已修复；最终验收 PASS（`.collab/ACCEPTANCE.md`）；517 tests 全绿；四档宽度真实浏览器实测通过。当前无阻塞项。
+- T-009（可选 P2 打包：favicon 404、风向角度、选中小时按时间保存、空洞窗口、a11y/缓存健壮性、测试补强）保持 READY 但本次未派发（lead 暂缓，非阻塞 backlog；详见 REVIEW_REPORT P2-1~P2-7）。
+- 如继续 T-009：按 ADR-010 建独立 worktree、先认领后改；新会话先读 `.collab/ACCEPTANCE.md`、`.collab/REVIEW_REPORT.md` 与 README 的「新会话启动提示词」，不要在 main 直接改。

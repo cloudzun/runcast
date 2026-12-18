@@ -7,6 +7,15 @@
 
 ---
 
+## 当前状态（2026-12-18）
+
+- **已交付**：T-001 ~ T-008 全部 DONE 并合入 `main`；T-001 基座 → Wave 1 三路并行（T-002/T-003/T-004）→ T-005 总装 → T-006 集成测试（35 条）→ T-007 独立只读审查（Claude Sonnet 5.5）→ T-008 修复 P1-1（每日最大 UV / 日出–日落）。
+- **门禁**：`npm run typecheck` PASS / `npm run test` **17 files · 517 tests passed** / `npm run build` PASS。
+- **验收**：lead 真实 Chrome 159 + 真实 Open-Meteo 验收 **PASS**（375/768/1024/1280 无横向溢出，首屏 dashboard 2215 ms）；详见 [.collab/ACCEPTANCE.md](./.collab/ACCEPTANCE.md) 与 [docs/acceptance/](./docs/acceptance/)。
+- **已知非阻塞 backlog**：T-007 的 7 条 P2（见 [.collab/REVIEW_REPORT.md](./.collab/REVIEW_REPORT.md)）暂未处置；可选 T-009 保持 `READY` 未派发。
+
+---
+
 ## 核心特性（跑者视角）
 
 - **实时跑步适宜度评分（0–100）**：综合体感温度、露点/闷热指数、降水、风速、空气质量（US AQI / PM2.5）与紫外线计算
@@ -29,10 +38,13 @@
 | [docs/DESIGN.md](./docs/DESIGN.md) | 配色、布局、组件层级与状态展示规范 | UI / 集成 Agent |
 | [.collab/PROTOCOL.md](./.collab/PROTOCOL.md) | 跨 Agent 认领、文件锁边界、交接与门禁规范 | 所有 Agent |
 | [.collab/PROJECT_STATE.md](./.collab/PROJECT_STATE.md) | 项目全局实时状态快照 | 所有人 / Agent |
-| [.collab/TASK_BOARD.md](./.collab/TASK_BOARD.md) | 任务看板与并行依赖 DAG（`T-001` ~ `T-007`） | 所有人 / Agent |
+| [.collab/TASK_BOARD.md](./.collab/TASK_BOARD.md) | 任务看板与并行依赖 DAG（`T-001` ~ `T-009`） | 所有人 / Agent |
 | [.collab/DECISIONS.md](./.collab/DECISIONS.md) | 架构决策记录（ADR） | 所有 Agent |
 | [.collab/HANDOFF_LOG.md](./.collab/HANDOFF_LOG.md) | 追加式跨 Agent 交接日志 | 所有 Agent |
 | [.collab/DISPATCH_LOG.md](./.collab/DISPATCH_LOG.md) | lead 维护的跨模型派发、分支对应与合闸门禁台账（ADR-010） | 所有 Agent |
+| [.collab/REVIEW_REPORT.md](./.collab/REVIEW_REPORT.md) | T-007 独立模型只读审查报告（CHANGES_REQUESTED；P1-1 已由 T-008 关闭，P2 留 backlog） | 所有人 / Agent |
+| [.collab/ACCEPTANCE.md](./.collab/ACCEPTANCE.md) | lead 最终验收记录（门禁、AC 对照、真实浏览器证据、P2 处置） | 所有人 / Agent |
+| [.collab/prompts/NEXT_SESSION.md](./.collab/prompts/NEXT_SESSION.md) | 交付后的新会话启动提示词（可直接复制） | 项目指挥者 / 新 Agent |
 | [.collab/prompts/KICKOFF_PROMPTS.md](./.collab/prompts/KICKOFF_PROMPTS.md) | 可直接复制发给其他 Agent 的开工 Prompt 模板 | 项目指挥者（你） |
 
 ---
@@ -45,7 +57,7 @@
 
 ---
 
-## 本地运行（待 `T-001` 完成后生效）
+## 本地运行
 
 ```bash
 npm install
@@ -54,3 +66,16 @@ npm run typecheck  # TypeScript 类型检查
 npm run test       # 运行 Vitest 单元测试与集成测试
 npm run build      # 生产构建检查
 ```
+
+---
+
+## 新会话启动提示词
+
+新开会话或换 Agent 时，可直接复制 [.collab/prompts/NEXT_SESSION.md](./.collab/prompts/NEXT_SESSION.md) 中的 Prompt（先读状态文档，不擅自改文件；如需继续 T-009 先向 lead 报范围）。
+
+## 验收截图
+
+- ![桌面 1280 顶部](./docs/acceptance/desktop-1280-top.png)
+- ![桌面 1280 未来 7 日（新增紫外线 / 日照）](./docs/acceptance/desktop-1280-daily.png)
+- ![手机 375 顶部](./docs/acceptance/mobile-375-top.png)
+- ![手机 375 未来 7 日](./docs/acceptance/mobile-375-daily.png)
