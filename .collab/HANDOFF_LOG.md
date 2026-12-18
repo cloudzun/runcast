@@ -381,3 +381,21 @@
   - lead：①派发 T-008（只改 `DailyForecast.tsx` + 对应测试，Props 不变，验收见 TASK_BOARD）；②追加 ADR-013 并修订 `docs/DESIGN.md` §3；③决定是否派发可选 T-009；④T-008 合入后复跑三条门禁，并在真实浏览器复测 375/768/1024/1280px 横向溢出（新增列后必须重测）、AC-01 联网耗时、AC-07 真实定位授权成功/拒绝路径。
   - 过程说明：执行中 `apply_patch` 的相对路径曾误落在主工作目录 `D:\github\runcast` 的 `TASK_BOARD.md`（仅我的增量），已立即 `git checkout --` 还原，主目录 `git status` 为空；此后所有写入均使用 worktree 绝对路径。
   - 未覆盖：真实浏览器布局/点击/键盘 Tab、联网耗时、真实定位、读屏实际播报。
+
+---
+
+### [2026-12-18 14:55] T-007 · lead 复核 / 合闸 · DONE（审查结论 CHANGES_REQUESTED）
+- **Agent / Model**: `RunCast Lead / DSH`
+- **分支 / 提交**: `main @ 3002165`（merge `task/t-007`；审查报告提交 `b322224`）
+- **完成内容**:
+  - 复核 T-007 只读审查交付：仅 `.collab/REVIEW_REPORT.md`、`TASK_BOARD.md`、`PROJECT_STATE.md`、`HANDOFF_LOG.md` 变动，无源码/测试/docs/package 改动；`--no-ff` 合入 main（`3002165`）；main 复跑 typecheck 0 / test **505 passed（17 files）** / build PASS。
+  - 审查结论：**CHANGES_REQUESTED**，P0=0，P1=1（P1-1：PRD F6 每日摘要缺最大 UV 与日出日落，`DailyForecast.tsx` 未渲染），P2=7 条（favicon 404、选中小时索引语义、空洞窗口、风向角度、因子详情触屏不可见/AQI 命名、a11y/缓存健壮性细节、测试局限）；T-007 在 TASK_BOARD 新增 T-008（必须，P1-1）与 T-009（可选 P2 打包）。
+  - lead 已追加 **ADR-013** 并修订 `docs/DESIGN.md` §3 第四屏 / `docs/SPEC.md` §6 边界归属：每日摘要补「最大 UV（数值+等级文字）」与「日出–日落」，Props 不变。
+- **验证结果**:
+  - `npm run typecheck`: PASS（0 errors）
+  - `npm run test`: PASS（505 passed / 17 files，审查 Agent 连跑 2 次稳定）
+  - `npm run build`: PASS
+- **契约偏差 / 新增 ADR**: ADR-013（补充，见 lead 本轮提交）
+- **留给下一棒的注意事项**:
+  - T-008 已派发给 `deepseek-official/deepseek-flash`（worktree `D:\github\runcast-wt\t-008`，分支 `task/t-008`），只改 `src/components/DailyForecast.tsx` + 对应测试（必要时 fixtures、App 集成测试的 daily 断言），Props 不变；验收见 TASK_BOARD T-008。完成后 lead 复核三条门禁、复跑浏览器 375/768/1024/1280px 溢出。
+  - T-009 可选 P2 打包暂未派发，待 T-008 合入后由 lead 决定（用户偏好中文汇报、成本敏感）。

@@ -616,6 +616,7 @@ export interface RunOverview {
 - `AdvicePanel` 是单一复合组件（单卡片内含穿衣 / 补水防晒 / 配速三段），T-005 把它作为一个栅格项摆放，不再拆成两张卡。
 - `HourlyTimeline` 只负责横向列表、选中态与基础信息；“选中小时详情条”由 T-005 在 `App.tsx` 中基于 `hours[selectedIndex]` 渲染，可调用 engine 的纯函数 `recommendGear(hour)`、`recommendHydration(hour)`、`calculatePaceImpact(hour.temperatureC, hour.dewPointC)` 生成该小时速览（体感、露点、UV、AQI、穿衣/补水/热负荷摘要）。
 - `CityManager` 负责搜索输入、300ms 防抖（仅对 trim 后长度 ≥2 的输入调用 `onSearchCities`）、丢弃过期响应，以及 loading / 无结果 / 搜索失败状态（`onSearchCities` reject 时显示 `error.message`）。`onSearchCities` 由 T-005 直通 `searchCities`，不得重复防抖。弹窗需支持 Escape 关闭与输入框自动聚焦。
+- **DailyForecast（ADR-013 / PRD F6）**：Props 保持 `{ days: DailyRunAssessment[] }`，但每行必须展示当日最大 UV（`day.uvIndexMax` 数值 + 低/中等/高/极高文字）与日出–日落（`extractHHmm(day.sunrise)–extractHHmm(day.sunset)`）；桌面与移动端都要可见，见 DESIGN §3 第四屏。
 
 ---
 

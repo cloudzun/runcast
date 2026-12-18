@@ -151,3 +151,19 @@
 - **背景**：ADR-010 初版把 worktree 放在仓内 `.worktrees/t-00x`（已 gitignore）。T-001 合入 main 后，在 main 跑 `npm run test` 发现 Vitest 扫描到了 `.worktrees/t-001/src/utils/__tests__/format.test.ts`，出现 2 个测试文件、28 条重复用例（14 正式 + 14 worktree 副本）。这会污染各分支门禁计数，并把并行 worktree 里的半成品测试泄漏到 main/test 结果中。
 - **决策**：worktree 统一改放仓库外同级目录 `D:\github\runcast-wt\t-00x`；分支名 `task/t-00x` 不变。已创建的 `t-001` 用 `git worktree move` 迁移。后续 lead 依此路径建 worktree 并在 DISPATCH_LOG 记录（旧 `.worktrees/` 的 gitignore 保留为历史、不再使用）。本 ADR 仅修订 ADR-010 的 worktree 物理路径，其余规则不变。
 - **影响**：迁移后 main 的 `npm run test` 恢复为 1 个测试文件 / 14 passed；worktree 的 `.git` 指针自动更新；后续子 Agent 的 prompt 使用新路径 `D:\github\runcast-wt\t-00x`。
+
+---
+
+## ADR-013：PRD F6 每日摘要补回「最大 UV、日出日落」（修订 DESIGN §3 第四屏）
+- **日期**：2026-12-18
+- **状态**：Accepted
+- **决策者**：User + RunCast Lead / DSH
+- **背景**：T-007 独立审查 P1-1 发现，PRD F6（Approved 基线）要求 7 日跑步预报每日摘要包含「最大 UV、日出日落时间」，但 DESIGN §3 第四屏列清单漏写这两项，T-004 依 DESIGN 实现后 `DailyForecast` 未展示；ADR-011 对齐时也漏掉了此处。SPEC §6 的 Props 为 `{ days: DailyRunAssessment[] }`，其中 `day: DailyWeather` 已含 `uvIndexMax`、`sunrise`、`sunset`，Props 不需要改。
+- **决策**：
+  - 保持产品范围（PRD F6 不缩水），不改 `DailyRunAssessment`/Props/类型/engine/services；只改 `DailyForecast` 渲染并补测试。
+  - `DailyForecast` 每行新增两项信息：
+    1. **最大 UV**：显示 `day.uvIndexMax`（最多 1 位小数）+ 等级文字（低 / 中等 / 高 / 极高，分档沿用 SPEC 5.5 的 UV 阈值：`<3` 低、`3–<6` 中等、`6–<8` 高、`>=8` 极高；缺失显示 `--`），不得只靠颜色。
+    2. **日出–日落**：`extractHHmm(sunrise)–extractHHmm(sunset)`（en dash，缺失项用 `--:--`）。
+  - 桌面（`md:`）保持表格行并新增列/信息；1024px 不得横向溢出；手机卡片行用 `flex-wrap` 追加，不得只在桌面显示；`tabular-nums`，辅助文字不小于 `text-xs`，`aria-hidden` 表头同步更新。
+  - 同步修订 `docs/DESIGN.md` §3 第四屏列清单，并在 `docs/SPEC.md` 第 6 节边界归属补一条说明（Props 不变）。
+- **影响**：T-008 的 Owned Files 为 `src/components/DailyForecast.tsx`、`src/components/__tests__/timeline-daily.test.tsx`（必要时 `fixtures.ts`）、`src/__tests__/App.integration.test.tsx`（仅增补 daily 区断言）；验收见 TASK_BOARD T-008 与 REVIEW_REPORT P1-1。

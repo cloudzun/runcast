@@ -17,7 +17,8 @@
 | 2 | T-004 UI 组件库 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-neon 400，见 E-005） | `task/t-004` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `100c947` + `a6213c9` | DONE（lead 复核，已合入 `3a34e69`） |
 | 3 | T-005 应用总装 | DSH subagent / deepseek-official/deepseek-flash | `task/t-005` | `51743e7`（claim） | 2026-12-18 14:05 | `e581d36` + `86c00b0` | DONE（lead 复核，已合入 `ae19fbe`） |
 | 4 | T-006 集成测试 | DSH subagent / deepseek-official/deepseek-flash | `task/t-006` | `98b206c` | 2026-12-18 14:20 | `0779cc1` + `42a2c91` | DONE（lead 复核，已合入 `c410294`） |
-| 5 | T-007 独立审查（只读） | DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5（审查非写码；不同于编码模型） | `task/t-007` | `c410294` + 后续 docs/claim 提交 | 2026-12-18 14:36 | 待填 | IN_PROGRESS |
+| 5 | T-007 独立审查（只读） | DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5（审查非写码；不同于编码模型） | `task/t-007` | `b2a9dee` | 2026-12-18 14:36 | `b322224` | DONE（结论 CHANGES_REQUESTED；lead 复核并合入 `3002165`） |
+| 6 | T-008 返修 P1-1 | DSH subagent / deepseek-official/deepseek-flash | `task/t-008` | `3002165` + 后续 docs/claim 提交 | 2026-12-18 14:55 | 待填 | IN_PROGRESS |
 
 ## 2. 合闸记录（lead 复跑门禁后才算 DONE）
 
@@ -30,6 +31,7 @@
 | 4 | `3a34e69` | `task/t-004` | typecheck 0 / test **446 passed（13 files，format 14 + services 124 + engine 275 + components 33）** / build PASS（worktree 47 passed / 4 files，合入后累计 446 / 13 files） | 2026-12-18 14:03 | lead 复核 diff（仅 `src/components/**` + `.collab`）后 `--no-ff` 合入；冲突由 lead 手工合并：HANDOFF_LOG 追加 T-004 块，TASK_BOARD 更新 T-004 DONE + T-005 READY，PROJECT_STATE 记录 Wave 1 全部合入；合入后 main 门禁全绿 |
 | 5 | `ae19fbe` | `task/t-005` | typecheck 0 / test **470 passed（15 files，446 + hooks 24）** / build PASS（2276 modules，CSS 28.50 kB / JS 256.64 kB） | 2026-12-18 14:18 | lead 复核 diff（仅 `src/hooks/**`、`src/App.tsx` + `.collab`）后 `--no-ff` 合入（无冲突）；main 复跑同结果全绿；T-006 READY |
 | 6 | `c410294` | `task/t-006` | typecheck 0 / test **505 passed（17 files，470 + integration 35）** / build PASS | 2026-12-18 14:32 | lead 复核 diff（仅 `src/__tests__/**` + `.collab`）后 `--no-ff` 合入（无冲突）；生产源码零改动；main 复跑同结果全绿；T-007 READY |
+| 7 | `3002165` | `task/t-007` | typecheck 0 / test **505 passed（17 files）** / build PASS | 2026-12-18 14:42 | T-007 只读审查仅新增 `.collab/REVIEW_REPORT.md` 与状态记录（4 个 .collab 文件），无源码改动；结论 CHANGES_REQUESTED（P0=0 / P1=1 / P2=7）；lead 复核并 `--no-ff` 合入无冲突；合入后 main 门禁全绿；T-008/T-009 READY。审查期间误写主目录 `.collab/TASK_BOARD.md` 已由审查 Agent 自行 `git checkout --` 还原，lead 确认 main 当时 clean |
 
 ## 3. 异常与返修
 
