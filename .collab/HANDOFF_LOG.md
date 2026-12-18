@@ -102,3 +102,31 @@
   - T-002 / T-003 / T-004 已 READY；lead 即将预登记三路 Owner 并创建仓库外独立 worktree（`D:\github\runcast-wt\t-002/003/004`）。
   - 每个新 worktree 需各自 `npm ci`（main 的 node_modules 不共享、不提交）；测试/门禁都在自己 worktree 内跑。
   - 交付截止时只把 T-001 的 main 版本视为权威；worktree 的 `.collab` 草稿须合并后才生效。
+
+---
+
+### [2026-12-18 13:52] T-002 · DONE
+- **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
+- **分支 / 提交**: `task/t-002 @ 3e04686`（代码 + 测试提交；本条交接与 `.collab` 状态同步紧随其后在同一分支提交）
+- **完成内容**:
+  - `src/services/storage.ts`：按 SPEC §7.1 落盘 keys（`runcast:favorites:v1`、`runcast:last_city:v1`、`runcast:weather_cache:v1:<cityId>`）；收藏上限 8（去重、过滤非法项、超限截断）；导出 `loadFavorites` / `saveFavorites` / `loadLastCity` / `saveLastCity` / `readWeatherCache` / `writeWeatherCache` / `isWeatherCacheFresh` / `weatherCacheKey` 以及 `MAX_FAVORITES` / `WEATHER_CACHE_TTL_MS` / `STORAGE_KEYS`。所有 localStorage 访问 try/catch 兜底（localStorage 缺失、getItem/setItem 抛错均不向外抛出）；损坏 JSON 或结构不完整的缓存视为无缓存；写失败返回 `false`。
+  - `src/services/openMeteo.ts`：导出 `fetchWeatherBundle(city, { forceRefresh })` 与 `WeatherFetchError`；Forecast 与 Air Quality 用 `Promise.allSettled` 并发发出，每个请求独立 `AbortController` + 10s 超时；请求参数与 SPEC §4.1/§4.2 完全一致。
+  - 时间与映射：`current.time` 截断为 `current.time.slice(0,13) + ':00'`，按「精确匹配 → 首个 `>=` → 索引 0」对齐 hourly，并用对齐小时的 `dew_point_2m` / `uv_index` / `precipitation_probability` 补全 current；`is_day` 0/1 → boolean；Forecast current 核心字段缺失/null → 整包无效；hourly / daily 核心字段 null 丢弃该条、辅助字段 null → 0、不补造缺失记录；过滤后 hourly 或 daily 为空 → 无效并走失败路径。
+  - AQI：用 `hourly.time → AirQualityPoint` 的 Map 精确匹配（匹配不到的未来小时为 null）；`current.airQuality` 优先 AQ `current`（不要求与 Forecast current 时间相等），AQ `current` 缺失或五项全 null 时回退对齐小时的 Map；部分 null 保留其余非空字段且 `airQualityAvailable: true`；AQ 请求失败（网络 / HTTP 非 2xx / 解析失败 / 超时）或全部字段为 null → `airQualityAvailable: false`、所有 `airQuality` 置 null，Forecast 成功时仍正常写缓存。
+  - 缓存：未 forceRefresh 且 `now - savedAt < 600_000` 时直接返回缓存（`fromStaleCache: false`，不发请求、不重写）；forceRefresh 或过期时拉网络；Forecast 失败时可回退任意可解析缓存为 `{ ...cached.bundle, fromStaleCache: true }`（保留原 `fetchedAt`，不回写）；无缓存抛中文 `WeatherFetchError`（含城市名与失败原因摘要）；只在网络成功时写入 `{ savedAt: fetchedAt, bundle }`。
+  - `src/services/geocoding.ts`：`searchCities`（trim 后长度 <2 直接 resolve `[]` 不发请求；query params name / count=8 / language=zh / format=json；`results` 缺失或为空 → `[]`；可选字段按 API 可用性输出；HTTP 非 2xx / 网络 / 解析 / 10s 超时 → 固定中文 Error「城市搜索失败，请检查网络后重试」）；`getCurrentPositionCity`（options 固定 `{ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }`；坐标 City `coord:${lat.toFixed(2)}_${lon.toFixed(2)}` / `当前位置` / `当前定位`，省略 `admin1`/`countryCode`/`timezone`；四类固定错误文案）。`searchCities` 请求同样使用自己的 AbortController + 10s 超时。
+  - `src/services/index.ts` 统一 `export *` 导出上述 API；新增 3 个测试文件共 124 条用例（storage 40 / geocoding 25 / openMeteo 59），全部 mock `fetch`，不联网；时间相关用 `vi.spyOn(Date, 'now')` 或 fake timers 固定，无 flaky。
+- **变更文件**:
+  - 新建：`src/services/storage.ts`、`src/services/openMeteo.ts`、`src/services/geocoding.ts`、`src/services/index.ts`、`src/services/__tests__/storage.test.ts`、`src/services/__tests__/geocoding.test.ts`、`src/services/__tests__/openMeteo.test.ts`
+  - 修改：`.collab/TASK_BOARD.md`（仅 T-002 行）、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`（本条目追加）
+- **验证结果**:
+  - `npm run typecheck`: PASS — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`: PASS — `Test Files 4 passed (4)`、`Tests 138 passed (138)`（format 14 + services 124），退出码 0
+  - `npm run build`: PASS — `✓ 2247 modules transformed`、`✓ built in 3.58s`，`dist/index.html`（0.53 kB）、`dist/assets/index-DxXqdphP.css`（5.87 kB）、`dist/assets/index-CgcdXoaP.js`（146.60 kB），退出码 0
+- **契约偏差 / 新增 ADR**: 无（未改 `docs/`、`DECISIONS.md`、`src/types/*`、`src/constants/*`、`src/utils/*`、`package*.json`；严格按 SPEC §4.1–4.5 / §7 / §8 与 ADR-007 / ADR-010 / ADR-012）
+- **留给下一棒的注意事项**:
+  - **给 T-005 的 storage API（SPEC 未规定函数名，以本实现为准）**：`loadFavorites(): City[]`、`saveFavorites(cities): boolean`（自动去重 / 过滤非法 / 截断至 8）、`loadLastCity(): City | null`、`saveLastCity(city): boolean`；缓存 API `readWeatherCache(cityId)`、`writeWeatherCache(cityId, bundle, savedAt?)`、`isWeatherCacheFresh(entry, now?)`；常量 `MAX_FAVORITES`、`WEATHER_CACHE_TTL_MS`、`STORAGE_KEYS`。以上均可从 `@/services` 导入。storage 读取失败返回空值而不抛出；写入失败返回 `false`。
+  - `fetchWeatherBundle` 缓存命中只返回 `{ ...cached.bundle, fromStaleCache: false }` 且保留原 `fetchedAt`；陈旧回退保留原 `fetchedAt` 且不改写缓存；T-005 用 `fromStaleCache` / `airQualityAvailable` 控制提示条即可；`WeatherFetchError` 只需展示 `error.message`。
+  - `CurrentWeather.time` 输出为截断后的整点 `YYYY-MM-DDTHH:00`（正常情况下与 `hourly[idx].time` 相同）；若对齐小时被丢弃，按 SPEC §4.4.2 取首个 `>=` 或索引 0 并用该小时补全 current 的 `dewPointC` / `uvIndex` / `precipitationProbability`，`time` 仍是截断后的挂钟字符串。
+  - SPEC 未规定处的实现选择：定位错误码不是 1/2/3 时回退「定位不可用，请检查设备定位服务后重试」；`getCurrentPosition` 同步抛错也回退同一文案；Geocoding 结果缺少 `id`/`name`/`latitude`/`longitude` 的条目不返回，缺 `country` 时映射为 `''`，`admin1`/`countryCode`/`timezone` 只在 API 提供非空字符串时写入；缓存校验还要求 `timezone`/`current.time` 等关键字段存在（缺失即忽略该缓存）。
+  - 无新增依赖、未改 `package*.json`；未 push、未合并 `main`、未删除 worktree。
