@@ -399,3 +399,29 @@
 - **留给下一棒的注意事项**:
   - T-008 已派发给 `deepseek-official/deepseek-flash`（worktree `D:\github\runcast-wt\t-008`，分支 `task/t-008`），只改 `src/components/DailyForecast.tsx` + 对应测试（必要时 fixtures、App 集成测试的 daily 断言），Props 不变；验收见 TASK_BOARD T-008。完成后 lead 复核三条门禁、复跑浏览器 375/768/1024/1280px 溢出。
   - T-009 可选 P2 打包暂未派发，待 T-008 合入后由 lead 决定（用户偏好中文汇报、成本敏感）。
+
+---
+
+### [2026-12-18 14:52] T-008 · DONE
+- **Agent / Model**: `DSH subagent / deepseek-official/deepseek-flash`
+- **分支 / 提交**: `task/t-008 @ 8f9f4f4`（代码/测试提交；本条交接与 `.collab` 状态同步紧随其后在同一分支再提交一次）
+- **完成内容**:
+  - 按 ADR-013 / T-007 P1-1 / TASK_BOARD T-008 返修 `src/components/DailyForecast.tsx`：每行新增「当日最大 UV」与「日出–日落」，Props 保持 `{ days: DailyRunAssessment[] }` 不变。
+  - **最大 UV**：`day.uvIndexMax` → `formatNumber(value, 1)`（最多 1 位小数：9 → `9`、9.46 → `9.5`）；等级文字严格按 SPEC §5.5 的 UV 阈值 `<3 低 / 3–<6 中等 / 6–<8 高 / >=8 极高`，**不含 `!isDay` 条件**；等级同时用 DESIGN §2 的 emerald/amber/orange/rose 语义色 + 可见文字（不只靠颜色）；非有限值显示 `UV --` 且不编造等级。
+  - **日出–日落**：`extractHHmm(day.sunrise)–extractHHmm(day.sunset)`（en dash U+2013、两侧无空格）；额外校验 ISO 形态与 24 小时制合法性，空串 / 非法（`not-a-time`、`25:99`）/ 缺失逐项回退 `--:--`（如 `--:--–--:--`、`06:05–--:--`）。
+  - **布局**：桌面 md+ 表格行新增第 6 列「紫外线 / 日照」（UV 在上、日照在下两行 `text-xs`；`aria-hidden` 表头由 6 列同步为 7 列：日期 / 天气 / 跑况 / 降水 / 风速 / 紫外线 / 日照 / 温度范围）。`DESKTOP_ROW_GRID` 提供 md（≥768）与 lg（≥1024）两套列宽：md 段 `4rem | minmax(0,1fr) | 6rem | 4.75rem | 5.25rem | 6rem | minmax(5rem,5.5rem)`，lg 段恢复 `5.5rem | minmax(0,1fr) | 6.5rem | 5rem | 5.5rem | 6.5rem | minmax(6.5rem,9rem)`；手机端新信息位于既有 `flex-wrap` 信息行内（桌面经 `md:contents` 拆入网格），UV / 日照组 `flex-wrap` 追加、始终可见（非仅桌面）；新增数值 / 时间均 `tabular-nums`；UV / 日照组带 `sr-only`「当日最大 」「日出–日落 」及 `title`。温度条最小宽度 `min-w-[2.5rem]` → `min-w-[2rem]` 以适配 md 列宽。
+  - **测试**：`src/components/__tests__/timeline-daily.test.tsx` 新增 11 条——`uvIndexMax=9` + `sunrise='2026-12-18T07:32'` + `sunset='2026-12-18T16:52'` 渲染 `07:32–16:52`（en dash U+2013）、`9`、`极高`；`aria-hidden` 7 列表头同步；`uvIndexMax=0` → `UV 0 · 低`；`NaN` UV → `UV --` 且无等级；空串 / `not-a-time` / `25:99` 与单端缺失 → `--:--` 占位；`it.each` 8 组阈值（0 / 2.9 / 3 / 5.9 / 6 / 7.9 / 8 / 9.46 → 0 / 2.9 / 3 / 5.9 / 6 / 7.9 / 8 / 9.5 与 低 / 中等 / 高 / 极高，验证最多 1 位小数）。`src/__tests__/App.integration.test.tsx` 新增 1 条（AC-08 describe）：以 7 天 `uvIndexMax=[0,2.5,3,5.9,6,7.9,9]` 与逐日不同 sunrise/sunset 的 fixture bundle，经真实 `evaluateRunOverview` 产出 `dailyAssessments` 计算期望，断言 `daily-section` 7 行均含 UV 数值 + 等级与日照区间、`aria-hidden` 表头含新列。
+  - 未改 `fixtures.ts`（组件 / 集成均复用既有工厂）、未改 Props / 类型 / engine / services / hooks / App / docs / `package*.json` / 其他测试；未 push、未合并 main、未删除 worktree。
+- **变更文件**:
+  - 修改：`src/components/DailyForecast.tsx`、`src/components/__tests__/timeline-daily.test.tsx`、`src/__tests__/App.integration.test.tsx`
+  - 修改（状态同步提交）：`.collab/TASK_BOARD.md`（仅 T-008 行 → DONE / Updated）、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`（本条追加）
+- **验证结果**:
+  - `npm run typecheck`: PASS — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`: PASS — `Test Files 17 passed (17)`、`Tests 517 passed (517)`（既有 505 + 12：`timeline-daily.test.tsx` 17 tests、`App.integration.test.tsx` 28 tests），退出码 0
+  - `npm run build`: PASS — `✓ 2276 modules transformed`、`✓ built in 2.12s`；`dist/index.html`（0.53 kB）、`dist/assets/index-CXk-SJAq.css`（28.77 kB）、`dist/assets/index-CME06Ilc.js`（258.30 kB），退出码 0
+  - 真实浏览器布局（临时 `npm run dev -- --port 5196 --strictPort --host 127.0.0.1`，Chrome DevTools MCP 视口模拟 + 真实 Open-Meteo 数据，测后已停 dev server 并关闭标签页）：375 / 768 / 1024 / 1280px 均 `document.documentElement.scrollWidth === clientWidth`（375: 360=360；768: 753=753；1024: 1009=1009；1280: 1265=1265，差值来自 15px 纵向滚动条）；1024px 列宽 `88px | 247.2px | 104px | 80px | 88px | 104px | 144px`（新增 UV 文本 79px、日照 87px 均 < 104px 列宽）；768px 列宽 `64px | 95.2px | 96px | 76px | 84px | 96px | 88px`，无溢出 / 无可见截断；375px 手机行 flex-wrap 三行，UV / 日照两组（79px + 12px + 115px）可见。
+- **契约偏差 / 新增 ADR**: 无（Props 保持 `{ days: DailyRunAssessment[] }`；沿用 ADR-013 / SPEC §6 / DESIGN §3；未改 docs、类型或依赖）。
+- **留给下一棒的注意事项**:
+  - lead 复核 diff 应仅 3 个 `src` 文件 + `.collab` 状态文件；复跑三条门禁期望 typecheck 0 / test **17 files / 517 passed** / build PASS（CSS / JS hash 因新增类变化属正常）。
+  - lead 在真实浏览器复测 375 / 768 / 1024 / 1280px（本 Agent 已实测通过，仍请 lead 最终确认）与视觉 / 无障碍；`REVIEW_REPORT.md` 未改（P1-1 状态由 lead 处理）。
+  - 已知遗留：T-007 的 7 条 P2 仍未处理（非阻塞）；`T-009` 保持 READY 未动。
