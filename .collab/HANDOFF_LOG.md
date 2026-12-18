@@ -458,6 +458,7 @@
   - `npm run typecheck`: PASS（0 errors）
   - `npm run test`: PASS（**17 files / 517 tests passed**）
   - `npm run build`: PASS（2276 modules；CSS 28.77 kB / JS 258.30 kB）
+  - 提交后最终复跑（`main @ 2f93e56`，2026-12-18 14:56）：typecheck exit 0 / test **17 files · 517 passed** / build PASS（2276 modules；CSS 28.77 kB / JS 258.30 kB）。
 - **契约偏差 / 新增 ADR**: ADR-013（PRD F6 每日最大 UV / 日出–日落补回；DESIGN §3、SPEC §6 已同步）
 - **留给下一棒的注意事项**:
   - 新会话先读 `.collab/prompts/NEXT_SESSION.md` 的启动 Prompt；当前已验收，默认停手等用户下一步；如继续 T-009 先向 lead 报范围并按 ADR-010 建 worktree（`task/t-009`）。
