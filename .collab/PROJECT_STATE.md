@@ -3,8 +3,8 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 1 — T-002 / T-003 / T-004 三路并行 IN_PROGRESS（独立 worktree，不同模型）`
-- **最后更新时间**：`2026-12-18 13:55`
+- **当前阶段**：`Wave 1 — T-002 已由 lead 复核并合入 main；T-003 / T-004 继续并行 IN_PROGRESS（worktree 隔离）`
+- **最后更新时间**：`2026-12-18 13:54`
 - **最后更新者**：`RunCast Lead / DSH`
 
 ---
@@ -16,7 +16,7 @@
 | Phase 0 · 架构与规范 | PRD / SPEC / DESIGN / `.collab/` | **DONE** | 契约已落盘（基线提交 `3415490`） |
 | Phase 0.5 · 契约加固 | Lead / ADR-006~011 + git 基线 | **DONE** | 补齐评分/数据层/UI 边界/基座版本/并行执行/PRD 口径；见 `DECISIONS.md` |
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
-| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **IN_PROGRESS** | 三路 Owner 现均为 `deepseek-official/deepseek-flash`（T-002 正常进行中；T-003/T-004 原定 magpie Gemini 路由均 400 未开工，已改派 flash 重试，见 DISPATCH_LOG E-004/E-005）；各自 worktree `D:\github\runcast-wt\t-002/003/004`（分支 `task/t-002/003/004`） |
+| Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **IN_PROGRESS（T-002 DONE）** | T-002 `DONE`：`task/t-002 @ 3e04686`（+ `e20d099`），lead 复核三条门禁后已合入 `main`；T-003 / T-004 仍 IN_PROGRESS，Owner 均为 `deepseek-official/deepseek-flash`（原 gemini 路由 400，已改派 flash，见 E-004/E-005） |
 | Wave 2 · 应用集成 | `T-005` | **BLOCKED (等 Wave 1)** | Hooks + `App.tsx` 组装 + 选中小时详情条 |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **BLOCKED (等 T-005)** | 集成测试打磨 → 只读独立审查（P0/P1 另开返修项） |
 
@@ -34,21 +34,23 @@
 - **实际安装版本（`npm ls ... --depth=0`）**：react 18.3.1、react-dom 18.3.1、vite 5.4.21、@vitejs/plugin-react 4.7.0、tailwindcss 3.4.19、typescript 5.9.3、vitest 3.2.7、@testing-library/react 16.3.3、@testing-library/jest-dom 6.10.0、@testing-library/dom 10.4.2、jsdom 26.1.0、lucide-react 1.94.0；`package-lock.json` 已提交，未安装 React 19 / Tailwind 4 / Vitest 5。
 - **环境**：Node v22.20.0、npm 10.9.3。
 - **lead 合闸复核（2026-12-18 13:44）**：worktree 内 lead 复跑 typecheck 0 / test 14 passed / build PASS；`git merge --no-ff task/t-001` 生成 `e41a05e`；main 安装依赖后复跑三条门禁均为 0（test：1 file / 14 passed）。注：合闸初测时 Vitest 把仓内 `.worktrees/t-001` 副本也扫进来（2 files / 28 tests），按 ADR-012 移出后已恢复正确计数。
+- **T-002 复核（2026-12-18 13:54）**：`task/t-002`（`3e04686` + `e20d099`）仅改 `src/services/**` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **138 passed（4 files，format 14 + services 124）** / build PASS；合并 `main` 后复跑同结果。API 导出提示见下方风险区的 T-002 条与 HANDOFF_LOG。
 
 ---
 
 ## 3. 当前阻塞项 / 已知风险
 
-- 无阻塞项；T-001 已由 lead 复核并合入 `main`（`e41a05e`）。
+- 无阻塞项；T-001 已合入 `main`（`e41a05e`）；T-002 已由 lead 复核并合入 `main`（功能 `3e04686`）；T-003 / T-004 仍在各自 worktree 并行执行。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路当前都派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
 - Wave 1 三路须在各自 worktree 内跑全量门禁；三路全部合入后由 lead 在 `main` 统一复跑。若某路失败且无有效改动，lead 记录后换可用便宜模型重试；有部分改动时先评估再清理/接手。
 - T-001 接口提示（供 Wave 1/2）：`src/types/index.ts` 与 `src/constants/index.ts` 已聚合 re-export；WMO 常量导出 `WMO_WEATHER_CODES`（28 码 `Record<number, WmoWeatherInfo>`）、`UNKNOWN_WEATHER_INFO`、`getWeatherInfo(code)`（未知码返回中文「未知天气」兜底）；`PRESET_CITIES` 为 `City[]`，`DEFAULT_CITY` 即北京；format 函数严格按 SPEC 5.6（en dash `–` U+2013）。
+- T-002 接口提示（供 T-005）：`@/services` 导出 `fetchWeatherBundle(city, { forceRefresh })`、`WeatherFetchError`、`searchCities`、`getCurrentPositionCity`、`loadFavorites`/`saveFavorites`（上限 8）、`loadLastCity`/`saveLastCity`、`readWeatherCache`/`writeWeatherCache`/`isWeatherCacheFresh`、`MAX_FAVORITES`/`WEATHER_CACHE_TTL_MS`/`STORAGE_KEYS`。storage 读取失败返回空值（`[]`/`null`），写入失败返回 `false` 不抛出；`CurrentWeather.time` 为截断后的整点字符串；缓存/降级状态看 `fromStaleCache` / `airQualityAvailable`。详见 HANDOFF_LOG T-002。
 - `T-007` 只读；P0/P1 由 lead 另开 `T-008` 返修项。
 
 ---
 
 ## 4. 下一步推荐动作
 
-- lead：已为 `T-002` / `T-003` / `T-004` 预登记 Owner、派发到三个仓库外 worktree；等待三路完成后逐路检查 diff、复核三条门禁 → `--no-ff` 合入 main → main 复跑三条门禁。
-- Wave 1 Agent：开工前核对 `TASK_BOARD.md` 对应行；`T-002` 只写 `src/services/**`，`T-003` 只写 `src/engine/**`，`T-004` 只写 `src/components/**`；公共契约如需变更先记录并返回 lead，不要改 `src/types/*`、`docs/` 或 T-001 文件。
+- lead：T-002 已合入；等待 T-003 / T-004 完成，逐路检查 diff、复核三条门禁 → `--no-ff` 合入 main → main 复跑三条门禁；三路都合入后派发 T-005。
+- T-003 / T-004 Agent：继续遵守独占范围（`src/engine/**` / `src/components/**`）；公共契约如需变更先记录并返回 lead，不要改 `src/types/*`、`docs/` 或 T-001 文件。

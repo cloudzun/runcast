@@ -30,7 +30,7 @@
 | ID | 任务名 | Wave | 状态 | 依赖 | Owner (`Agent / Model`) | Updated |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T-001` | 工程脚手架、公共类型与常量工具 | Wave 0 | `DONE` | 无 | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:47` |
-| `T-002` | Open-Meteo 服务层、缓存与本地存储 | Wave 1 | `IN_PROGRESS` | `T-001` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:50` |
+| `T-002` | Open-Meteo 服务层、缓存与本地存储 | Wave 1 | `DONE` | `T-001` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:54` |
 | `T-003` | 跑步智能算法引擎与全量单测 | Wave 1 | `IN_PROGRESS` | `T-001` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:55` |
 | `T-004` | 跑者天气 UI 组件库（纯展示） | Wave 1 | `IN_PROGRESS` | `T-001` | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:55` |
 | `T-005` | Hooks 编排与主应用总装 | Wave 2 | `BLOCKED` | `T-002, T-003, T-004` | `-` | `2026-12-18 13:25` |
