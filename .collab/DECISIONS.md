@@ -101,7 +101,7 @@
 - **决策者**：User + RunCast Lead / DSH
 - **背景**：T-001 prompt 未锁依赖主版本，当前 npm 源上最新 Vitest 已到 5.x；实测 TypeScript 5.9.3 下，solution-style tsconfig（`files: []` + references）执行 `tsc --noEmit` 对故意类型错误返回 0（空跑），而 `tsc -b --noEmit` 能正确报错。
 - **决策**：
-  - T-001 必须将主版本锁定为 React 18.x / ReactDOM 18.x / Vite 5.x（如 ^5.4.21）/ Tailwind CSS 3.x（^3.4.x）/ TypeScript 5.9.x（^5.9.3）/ Vitest 3.x（^3.2.7），并提交 `package-lock.json`；不得安装 React 19、Tailwind 4、Vitest 5。
+  - T-001 必须将主版本锁定为 React 18.x / ReactDOM 18.x / Vite 5.x（如 ^5.4.21）/ Tailwind CSS 3.x（^3.4.x）/ TypeScript 5.9.x（^5.9.3）/ Vitest 3.x（^3.2.7），并提交 `package-lock.json`；不得安装 React 19、Tailwind 4、Vitest 5。`@testing-library/jest-dom` 须锁 `^6.x`（实测 8.x 要求 Vitest >=5，与 Vitest 3 ERESOLVE）。
   - `package.json` 的 `typecheck` 改为 `"tsc -b --noEmit"`，其余 scripts 不变；构建仍为 `"tsc -b && vite build"`。
   - T-001 必须配置 Vitest：`environment: 'jsdom'`、`globals: true`、`setupFiles: ['./src/test/setup.ts']`、`@` 别名；setup 导入 `@testing-library/jest-dom/vitest`；tsconfig 配好 `vitest/globals` 与 jest-dom 类型，确保组件测试的类型检查可用。
   - T-001 必须做一次 typecheck 探针：在 `src/` 临时写入一个类型错误确认 `npm run typecheck` 退出非 0，随后撤销探针并把结果写入 HANDOFF_LOG。

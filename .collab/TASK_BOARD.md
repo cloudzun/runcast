@@ -29,7 +29,7 @@
 
 | ID | 任务名 | Wave | 状态 | 依赖 | Owner (`Agent / Model`) | Updated |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T-001` | 工程脚手架、公共类型与常量工具 | Wave 0 | `IN_PROGRESS` | 无 | `DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-opus-5.5` | `2026-12-18 13:42` |
+| `T-001` | 工程脚手架、公共类型与常量工具 | Wave 0 | `IN_PROGRESS` | 无 | `DSH subagent / deepseek-official/deepseek-flash` | `2026-12-18 13:46` |
 | `T-002` | Open-Meteo 服务层、缓存与本地存储 | Wave 1 | `BLOCKED` | `T-001` | `-` | `2026-12-18 13:25` |
 | `T-003` | 跑步智能算法引擎与全量单测 | Wave 1 | `BLOCKED` | `T-001` | `-` | `2026-12-18 13:25` |
 | `T-004` | 跑者天气 UI 组件库（纯展示） | Wave 1 | `BLOCKED` | `T-001` | `-` | `2026-12-18 13:25` |
@@ -54,7 +54,7 @@
   - `src/utils/format.ts`, `src/utils/__tests__/format.test.ts`
   - 最小可构建占位入口：`src/main.tsx`, `src/App.tsx`, `src/index.css`（后续由 `T-005` 接管完善）
 - **核心任务**：
-  1. 初始化 Vite 5.x + React 18.x + TypeScript 5.9.x (`strict: true`) + Tailwind CSS 3.x + `lucide-react` + Vitest 3.x + React Testing Library + jsdom，并完成 `npm install`；主版本按 ADR-009 锁定，提交 `package-lock.json`，不得装 React 19 / Tailwind 4 / Vitest 5。
+  1. 初始化 Vite 5.x + React 18.x + TypeScript 5.9.x (`strict: true`) + Tailwind CSS 3.x + `lucide-react` + Vitest 3.x + React Testing Library + jsdom，并完成 `npm install`；主版本按 ADR-009 锁定，提交 `package-lock.json`，不得装 React 19 / Tailwind 4 / Vitest 5。`@testing-library/jest-dom` 锁 `^6.x`（8.x 要求 Vitest >=5，实测会 ERESOLVE）。
   2. 在 `tsconfig.json`、`vite.config.ts`、`vitest.config.ts` 配置 `@/* -> src/*`；`package.json` 的 `typecheck` 用 `tsc -b --noEmit`（见 SPEC 第 1 节 / ADR-009）。
   3. 配置 Vitest：`environment: 'jsdom'`、`globals: true`、`setupFiles: ['./src/test/setup.ts']`；`src/test/setup.ts` 导入 `@testing-library/jest-dom/vitest`；tsconfig 配好 `vitest/globals` 与 jest-dom 类型（ADR-009）。
   4. 严格按 `docs/SPEC.md` 第 3、5.6、5.9、7 节与 ADR-008 实现 `src/types/*`、`src/constants/*`（含 8 座预设城市与完整 WMO 天气码表）和 `src/utils/format.ts`（含 `formatPace`、`adjustPaceRange`、`formatWindDirection`、`extractHHmm` 及单元测试；口径以 SPEC 5.6 为准）。
