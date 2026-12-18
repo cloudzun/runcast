@@ -1,6 +1,7 @@
-import { CalendarDays, CloudOff, Droplet, Wind } from 'lucide-react';
+import { CalendarDays, CloudOff, Droplet, SunMedium, Sunrise, Wind } from 'lucide-react';
 import type { DailyRunAssessment } from '@/types';
 import { getWeatherInfo } from '@/constants';
+import { extractHHmm } from '@/utils/format';
 import { GradeBadge } from './ui/GradeBadge';
 import { WeatherIcon } from './ui/WeatherIcon';
 import { formatNumber } from './ui/helpers';
@@ -12,9 +13,42 @@ export interface DailyForecastProps {
 const MAX_DAYS = 7;
 const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] as const;
 
-/** 桌面表格行与移动卡片共用列宽（md 及以上才启用表格行布局）。 */
+/**
+ * 桌面表格行与移动卡片共用列宽（md 及以上才启用表格行布局）。
+ * md 段收窄部分列，为新增的「紫外线 / 日照」列留出空间；
+ * lg 段（≥1024px）再恢复舒展列宽，保证 1024px 下不横向溢出。
+ */
 const DESKTOP_ROW_GRID =
-  'md:grid md:grid-cols-[5.5rem_minmax(0,1fr)_6.5rem_5rem_5.5rem_minmax(6.5rem,9rem)] md:items-center md:gap-3';
+  'md:grid md:grid-cols-[4rem_minmax(0,1fr)_6rem_4.75rem_5.25rem_6rem_minmax(5rem,5.5rem)] lg:grid-cols-[5.5rem_minmax(0,1fr)_6.5rem_5rem_5.5rem_6.5rem_minmax(6.5rem,9rem)] md:items-center md:gap-3';
+
+type DailyUvLevel = '低' | '中等' | '高' | '极高';
+
+/** 每日最大 UV 的文字等级（SPEC §5.5 的 UV 阈值；每日最大值与 isDay 无关）。 */
+function getDailyUvLevel(uvIndexMax: number): DailyUvLevel {
+  if (uvIndexMax >= 8) return '极高';
+  if (uvIndexMax >= 6) return '高';
+  if (uvIndexMax >= 3) return '中等';
+  return '低';
+}
+
+/** 复用既有语义色板（DESIGN §2），且等级文字始终可见，不只靠颜色区分。 */
+const UV_LEVEL_CLASS: Record<DailyUvLevel, string> = {
+  低: 'text-emerald-600',
+  中等: 'text-amber-600',
+  高: 'text-orange-600',
+  极高: 'text-rose-600',
+};
+
+/**
+ * 日出/日落挂钟时间：先用公共 `extractHHmm` 取 HH:mm，再校验 ISO 形态与 24 小时制合法性，
+ * 缺失或非法（空串、非日期时间、25:99 等）统一回退 `--:--`。
+ */
+function formatSunTime(value: unknown): string {
+  if (typeof value !== 'string') return '--:--';
+  if (!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d/.test(value)) return '--:--';
+  const hhmm = extractHHmm(value);
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hhmm) ? hhmm : '--:--';
+}
 
 interface ParsedDate {
   weekday: string;
@@ -47,7 +81,7 @@ function parseDateParts(date: string): ParsedDate {
 
 /**
  * 未来 7 日跑步预报：日期/星期、天气图标 + 中文、评级徽章、降水概率、风速、
- * 最低~最高温视觉温度条；空数组为友好空态。
+ * 当日最大 UV（数值 + 等级文字）、日出–日落、最低~最高温视觉温度条；空数组为友好空态。
  */
 export function DailyForecast({ days }: DailyForecastProps) {
   const visibleDays = Array.isArray(days) ? days.slice(0, MAX_DAYS) : [];
@@ -97,6 +131,7 @@ export function DailyForecast({ days }: DailyForecastProps) {
             <span>跑况</span>
             <span>降水</span>
             <span>风速</span>
+            <span>紫外线 / 日照</span>
             <span>温度范围</span>
           </div>
 
@@ -125,6 +160,12 @@ export function DailyForecast({ days }: DailyForecastProps) {
               const tempLabel = tempsFinite
                 ? `最低 ${formatNumber(minTemp, 0)}°C，最高 ${formatNumber(maxTemp, 0)}°C`
                 : '温度数据暂缺';
+              const uvFinite = Number.isFinite(day.uvIndexMax);
+              const uvValue = uvFinite ? formatNumber(day.uvIndexMax, 1) : '--';
+              const uvLevel = uvFinite ? getDailyUvLevel(day.uvIndexMax) : null;
+              const sunriseText = formatSunTime(day.sunrise);
+              const sunsetText = formatSunTime(day.sunset);
+              const daylightText = `${sunriseText}–${sunsetText}`;
 
               return (
                 <li key={`${day.date}-${index}`} className="py-3 first:pt-3 last:pb-0">
@@ -162,6 +203,37 @@ export function DailyForecast({ days }: DailyForecastProps) {
                         <Wind className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                         <span>风 {formatNumber(day.windSpeedMaxKmh, 0)} km/h</span>
                       </span>
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:items-start md:gap-x-0 md:gap-y-0.5">
+                        <span
+                          className="inline-flex items-center gap-1 whitespace-nowrap text-xs tabular-nums"
+                          title={`当日最大 UV ${uvValue}${uvLevel ? `（${uvLevel}）` : ''}`}
+                        >
+                          <SunMedium className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                          <span className="sr-only">当日最大 </span>
+                          <span>UV</span>{' '}
+                          <span className={uvFinite ? 'font-medium text-slate-700' : 'text-slate-500'}>
+                            {uvValue}
+                          </span>
+                          {uvLevel ? (
+                            <>
+                              {' '}
+                              <span aria-hidden="true" className="text-slate-400">
+                                ·
+                              </span>{' '}
+                              <span className={`font-medium ${UV_LEVEL_CLASS[uvLevel]}`}>{uvLevel}</span>
+                            </>
+                          ) : null}
+                        </span>
+                        <span
+                          className="inline-flex items-center gap-1 whitespace-nowrap text-xs tabular-nums"
+                          title={`日出 ${sunriseText}，日落 ${sunsetText}`}
+                        >
+                          <Sunrise className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                          <span className="sr-only">日出–日落 </span>
+                          <span className="text-slate-500 md:hidden">日照 </span>
+                          <span>{daylightText}</span>
+                        </span>
+                      </div>
                       <div
                         className="flex w-full min-w-0 items-center gap-2 md:w-auto"
                         role="img"
@@ -173,7 +245,7 @@ export function DailyForecast({ days }: DailyForecastProps) {
                               {formatNumber(minTemp, 0)}°
                             </span>
                             <span
-                              className="relative h-1.5 min-w-[2.5rem] flex-1 overflow-hidden rounded-full bg-slate-100"
+                              className="relative h-1.5 min-w-[2rem] flex-1 overflow-hidden rounded-full bg-slate-100"
                               aria-hidden="true"
                             >
                               <span
