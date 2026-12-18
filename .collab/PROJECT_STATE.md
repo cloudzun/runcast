@@ -3,9 +3,9 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 3 — T-006 已由 lead 复核并合入 main（c410294）；T-007 只读独立审查 IN_PROGRESS（Claude Sonnet 5.5，仅审查不写码）`
-- **最后更新时间**：`2026-12-18 14:36`
-- **最后更新者**：`RunCast Lead / DSH`
+- **当前阶段**：`Wave 3 完成但项目【未被验收】— T-007 独立审查（Claude Sonnet 5.5，只读）已 DONE，结论 CHANGES_REQUESTED：1 条 P1（PRD F6 每日摘要缺「最大 UV、日出日落」）+ 7 条 P2；等待 lead 派发 T-008 修复（T-009 为可选 P2 打包），修复并复跑门禁、lead 最终验收后才可收尾`
+- **最后更新时间**：`2026-12-18 14:50`
+- **最后更新者**：`DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5（T-007）`
 
 ---
 
@@ -18,7 +18,8 @@
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
 | Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
 | Wave 2 · 应用集成 | `T-005` | **DONE** | Owner `deepseek-flash`；`src/hooks/**` + `src/App.tsx`；交付 `e581d36` + `86c00b0`；lead 复核三条门禁通过后合入 main（merge `ae19fbe`，无冲突）；main 合并后 15 files / 470 tests 全绿 |
-| Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **T-006 DONE；T-007 IN_PROGRESS** | T-006 `task/t-006 @ 0779cc1`（+ `42a2c91`，merge `c410294`）新增 35 条集成测试、生产源码零改动、main 505 passed / 17 files；T-007 Owner：`DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5`，worktree `D:\github\runcast-wt\t-007`（只读审查） |
+| Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **T-006 DONE；T-007 DONE（结论 `CHANGES_REQUESTED`，项目未被验收）** | T-006 `task/t-006 @ 0779cc1`（+ `42a2c91`，merge `c410294`）新增 35 条集成测试、生产源码零改动、main 505 passed / 17 files；T-007 Owner：`DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5`，worktree `D:\github\runcast-wt\t-007`，只读审查，报告见 `.collab/REVIEW_REPORT.md`（P0=0 / P1=1 / P2=7）；实测门禁 typecheck 0 / test 17 files 505 passed / build PASS |
+| Wave 4 · 审查返修 | `T-008`（必须）/ `T-009`（可选） | **READY（Owner `-`，待 lead 派发）** | T-008：PRD F6 每日摘要补最大 UV 与日出日落（`DailyForecast`，Props 不变）；T-009：P2 打包（favicon 404、风向角度、选中小时按时间保存、缓存时钟回拨等，lead 可延后） |
 
 ---
 
@@ -54,7 +55,8 @@
 
 ## 3. 当前阻塞项 / 已知风险
 
-- 无阻塞项。T-001 ~ T-006 均已由 lead 复核并合入 `main`；T-007 只读独立审查已派发（不同模型 Claude Sonnet 5.5，仅写 REVIEW_REPORT.md 与状态文件、不改源码）。
+- **项目未被验收（T-007 结论 `CHANGES_REQUESTED`）**：必须先完成 `T-008`（P1-1：PRD F6 每日预报缺「最大 UV、日出日落」；根因是 DESIGN §3 第四屏漏写、ADR-011 漏对齐，Props 并不阻止展示）。无技术阻塞，三条门禁均已绿。
+- T-001 ~ T-006 均已由 lead 复核并合入 `main`；T-007 只读独立审查已完成（不同模型 Claude Sonnet 5.5，仅写 REVIEW_REPORT.md 与状态文件、不改源码）。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路与 T-005 均派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
 - Wave 1 三路须在各自 worktree 内跑全量门禁；三路全部合入后由 lead 在 `main` 统一复跑。若某路失败且无有效改动，lead 记录后换可用便宜模型重试；有部分改动时先评估再清理/接手。
@@ -76,10 +78,13 @@
   - `App.tsx` 的选中小时显示索引按当前 `next24Hours` 夹紧（已测），但内部 `selection.index` 保留原值：若先刷新为更短的小时数组、之后再恢复为更长数组，显示会回到之前的索引。这是当前实现的轻微语义观察，未改生产代码。
 - **T-005 复核（2026-12-18 14:18）**：`task/t-005`（`e581d36` + `86c00b0`）仅改 `src/hooks/**`、`src/App.tsx` 与 `.collab`；lead 在 worktree 复跑 typecheck 0 / test **470 passed（15 files）** / build PASS（2276 modules，CSS 28.50 kB / JS 256.64 kB）；`git merge --no-ff` 无冲突合入 main（`ae19fbe`），main 复跑同结果全绿。
 - **T-006 复核（2026-12-18 14:32）**：`task/t-006`（`0779cc1` + `42a2c91`）仅新增 `src/__tests__/**` 3 个文件与 `.collab`，生产源码零改动；lead 在 worktree 与 main 均复跑 typecheck 0 / test **505 passed（17 files，470 + integration 35）** / build PASS；`--no-ff` 无冲突合入 main（`c410294`）。T-007 已 READY。
+- **T-007 独立审查结果（2026-12-18 14:50，`task/t-007`，基线 `main @ b2a9dee`）**：结论 **CHANGES_REQUESTED**。门禁实测：`npm run typecheck` PASS（0 errors）/ `npm run test` PASS（17 files / 505 tests，连跑 2 次稳定）/ `npm run build` PASS（2276 modules，CSS 28.50 kB / JS 256.64 kB）。**P0=0；P1=1**（P1-1 `src/components/DailyForecast.tsx:16-17,91-193`：PRD F6 最大 UV + 日出日落未展示）；**P2=7**（favicon 404；`selection.index` 旧值回弹且 A→B→A 同样触发；最佳窗口跨丢弃小时的空洞；风向缺角度；因子 `detail` 触屏不可见 + AQI 命名不一致；a11y/缓存时钟回拨等细节；测试局限）。算法（SPEC 5.2/5.3/5.4/5.5/5.6/5.7 与 G1–G4）、数据层（ADR-007）、Hooks/组件边界（ADR-008）全部与规格一致；35 条集成测试无假绿；AC-01~AC-09 自动化部分 PASS，AC-08 真实布局与 AC-01 联网耗时、AC-07 真实定位仍待 lead 浏览器验收。详见 `.collab/REVIEW_REPORT.md`。
 
 ---
 
 ## 4. 下一步推荐动作
+
+- **（T-007 之后）lead 下一步**：①派发 `T-008`（Owned：`src/components/DailyForecast.tsx` + 对应测试；Props 不变；见 TASK_BOARD T-008 验收）；②同步 ADR-013 并修订 `docs/DESIGN.md` §3 第四屏列清单；③评估是否派发可选 `T-009`（P2 打包）；④T-008 合入并复跑门禁后，再做真实浏览器 375/768/1024/1280px 溢出复测、联网实测与最终汇总。T-007 结论为 `CHANGES_REQUESTED` 时项目不可收尾。
 
 - T-007 已派发：`magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5`，worktree `D:\github\runcast-wt\t-007`（分支 `task/t-007`），只读审查；只写 `.collab/REVIEW_REPORT.md` 与 `.collab` 状态文件，不改源码。逐项对照 PRD/SPEC/DESIGN/ADR；P0/P1 在 TASK_BOARD 新增 `T-008` 返修项交 lead 派发。
 - T-007 重点：算法公式与黄金用例、时间/时区/缓存降级、组件/服务边界、a11y/响应式、测试 mock 边界（services mock、engine 真实、storage 真实）、PRD F6 每日 UV/日出日落与 SPEC/DESIGN 的口径差、favicon 404、选中索引夹紧语义。

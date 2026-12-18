@@ -356,3 +356,28 @@
 - **留给下一棒的注意事项**:
   - T-007（只读独立审查）由 lead 派发给不同模型 `claude-sonnet-5.5`（仅审查不写码）；只写 `.collab/REVIEW_REPORT.md` + 状态文件，不改源码；P0/P1 用 TASK_BOARD 的 T-008 返修项。
   - 已知非阻塞观察交给 T-007 判定：PRD F6 每日 UV/日出日落与 SPEC §6/DESIGN 列口径差、favicon 404、选中索引夹紧语义、AC-08 真实浏览器测量待 lead。
+
+
+---
+
+### [2026-12-18 14:50] T-007 · DONE（结论：CHANGES_REQUESTED，项目未被验收）
+- **Agent / Model**: `DSH subagent / magpie-anthropic/rohaus/loki-bridge/anthropic/claude-sonnet-5.5`
+- **分支 / 提交**: `task/t-007 @ <本条提交 hash 见 git log>`（基线 `main @ b2a9dee`；仅提交 `.collab/` 文件，未改任何 src/test/docs/package）
+- **完成内容**:
+  - 按 CLAUDE.md/AGENTS.md 顺序读完 PROJECT_STATE / TASK_BOARD / HANDOFF_LOG / SPEC / PRD / DESIGN / PROTOCOL / DECISIONS(ADR-001~012) / DISPATCH_LOG；通读 `src/engine/**`、`src/services/**`、`src/hooks/**`、`src/components/**`、`src/App.tsx`、`index.html`、关键测试；用一次性 vite-node 脚本（临时目录，已删除）验证 3 个边界假设。
+  - 产出 `.collab/REVIEW_REPORT.md`：结论 **CHANGES_REQUESTED**；**P0=0 / P1=1 / P2=7**；AC-01~AC-09 逐条结论；测试质量结论；4 条已知观察判定。
+  - **P1-1**（`src/components/DailyForecast.tsx:16-17,91-193`）：PRD F6 要求 7 日摘要含「最大 UV、日出日落」，DESIGN §3 / ADR-011 漏对齐，实现照 DESIGN 缺失；SPEC §6 Props 已携带 `DailyWeather`，并不阻止展示 → 判定为需求缺口+口径冲突，推荐方案 A（组件补两项 + ADR-013 修订 DESIGN）。
+  - **P2**：① `index.html` 无 favicon（404）；② `App.tsx:652-658` `selection.index` 旧值回弹，且 A→B→A 切回同样触发、index 非时间语义；③ `bestWindows.ts:154-206` 丢弃小时后窗口跨空洞（实测 03:00 与 06:00 相邻 → `03:00–07:00`）；④ F1 风向缺角度（`WeatherMetricsGrid.tsx:69,92-97`）；⑤ 因子 `detail` 仅 `title`/sr-only，触屏不可见，AQI 101–150 命名「轻度污染」vs「轻度敏感」；⑥ a11y/健壮性（弹窗无焦点陷阱、详情条无 aria-live、36px 触控、slate-400 对比、`isWeatherCacheFresh` 时钟回拨、缓存无清理、StrictMode dev 双请求）；⑦ 测试局限（无真实 services+mock fetch+App 端到端、AC-08 仅类名断言、缺 A→B→A 与 DailyForecast UV/日照断言）。
+  - 已验证无问题：SPEC 5.2 扣分表/安全熔断/5.7 每日映射/5.3 窗口/5.4–5.6 与 format、G1–G4 字面值在测试中（手算复核一致）、ADR-007 数据层映射与缓存回退、Hooks 竞态与 App 边界（ADR-008）、a11y 基础；无 any/@ts-ignore/console/.only。
+  - TASK_BOARD：T-007 置 DONE；新增 `T-008`（必须，P1-1，READY/Owner `-`）与 `T-009`（可选 P2 打包，READY/Owner `-`）。PROJECT_STATE 写明项目未被验收、等待 T-008。
+- **变更文件**:
+  - `.collab/REVIEW_REPORT.md`（新建）、`.collab/TASK_BOARD.md`、`.collab/PROJECT_STATE.md`、`.collab/HANDOFF_LOG.md`（修改）
+- **验证结果**（worktree `D:\github\runcast-wt\t-007`，只读审查，实测）:
+  - `npm run typecheck`: PASS（`tsc -b --noEmit`，0 errors，退出码 0）
+  - `npm run test`: PASS（Test Files 17 passed / Tests 505 passed；连跑 2 次一致，无 flaky）
+  - `npm run build`: PASS（2276 modules transformed，`dist/index.html` 0.53 kB、CSS 28.50 kB、JS 256.64 kB，退出码 0）
+- **契约偏差 / 新增 ADR**: 无新增 ADR（建议 lead 追加 ADR-013：DESIGN §3 第四屏补 UV 与日出日落，消除 PRD F6 口径冲突）。
+- **留给下一棒的注意事项**:
+  - lead：①派发 T-008（只改 `DailyForecast.tsx` + 对应测试，Props 不变，验收见 TASK_BOARD）；②追加 ADR-013 并修订 `docs/DESIGN.md` §3；③决定是否派发可选 T-009；④T-008 合入后复跑三条门禁，并在真实浏览器复测 375/768/1024/1280px 横向溢出（新增列后必须重测）、AC-01 联网耗时、AC-07 真实定位授权成功/拒绝路径。
+  - 过程说明：执行中 `apply_patch` 的相对路径曾误落在主工作目录 `D:\github\runcast` 的 `TASK_BOARD.md`（仅我的增量），已立即 `git checkout --` 还原，主目录 `git status` 为空；此后所有写入均使用 worktree 绝对路径。
+  - 未覆盖：真实浏览器布局/点击/键盘 Tab、联网耗时、真实定位、读屏实际播报。
