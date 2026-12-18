@@ -3,9 +3,9 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 4 — T-008 返修 P1-1 IN_PROGRESS（T-007 已合入 main 3002165，结论 CHANGES_REQUESTED；T-008 修复 PRD F6 每日摘要的 UV 与日出日落）`
-- **最后更新时间**：`2026-12-18 14:55`
-- **最后更新者**：`RunCast Lead / DSH`
+- **当前阶段**：`Wave 4 — T-008 DONE，等待 lead 复核合入（T-007 CHANGES_REQUESTED 的唯一 P1-1 已修复：PRD F6 每日摘要已补最大 UV 与日出–日落；ADR-013）`
+- **最后更新时间**：`2026-12-18 14:52`
+- **最后更新者**：`DSH subagent / deepseek-official/deepseek-flash`
 
 ---
 
@@ -19,7 +19,7 @@
 | Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
 | Wave 2 · 应用集成 | `T-005` | **DONE** | Owner `deepseek-flash`；`src/hooks/**` + `src/App.tsx`；交付 `e581d36` + `86c00b0`；lead 复核三条门禁通过后合入 main（merge `ae19fbe`，无冲突）；main 合并后 15 files / 470 tests 全绿 |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **DONE（结论 CHANGES_REQUESTED）** | T-006 `task/t-006 @ 0779cc1`（merge `c410294`）；T-007 `task/t-007 @ b322224`（merge `3002165`）只读审查，P0=0 / P1=1 / P2=7，报告 `.collab/REVIEW_REPORT.md` |
-| Wave 4 · 审查返修 | `T-008`（必须）/ `T-009`（可选） | **T-008 IN_PROGRESS；T-009 READY** | T-008 Owner：`DSH subagent / deepseek-official/deepseek-flash`，worktree `D:\github\runcast-wt\t-008`（分支 `task/t-008`），按 ADR-013 补 `DailyForecast` 的每日最大 UV 与日出–日落（Props 不变）；T-009 可选 P2 打包待定 |
+| Wave 4 · 审查返修 | `T-008`（必须）/ `T-009`（可选） | **T-008 DONE（等待 lead 复核合入）；T-009 READY** | T-008：`task/t-008 @ 8f9f4f4`（代码/测试提交）+ 状态同步提交，Owner `DSH subagent / deepseek-official/deepseek-flash`，worktree `D:\github\runcast-wt\t-008`；按 ADR-013 让 `DailyForecast` 每行展示当日最大 UV（数值 + 等级文字）与日出–日落（Props 不变），自测三条门禁全绿（17 files / 517 tests）；T-009 可选 P2 打包保持 READY 未动 |
 
 ---
 
@@ -50,12 +50,18 @@
   - `npm run build`：**PASS** — `✓ 2276 modules transformed`、`✓ built in 3.15s`；`dist/index.html`（0.53 kB）、`dist/assets/index-BghcfgDI.css`（28.50 kB）、`dist/assets/index-8-rexUKt.js`（256.64 kB），退出码 0
   - 集成测试方式：mock `@/services`（`vi.importActual` 保留真实 storage 逻辑，仅 mock `fetchWeatherBundle` / `searchCities` / `getCurrentPositionCity`），**不 mock `@/engine`**（真实 engine 计算并作为断言基准）；确定性 fixtures；`render(<App />)` 不加 StrictMode；防抖用 fake timers；每个测试 `afterEach` 断言 `console.error` 未被调用、无 `unhandledRejection`。覆盖 AC-01 ~ AC-08（AC-09 见本段三条门禁）及 stale 缓存、刷新失败保留旧数据 + 重试、逐时选中联动、空逐时/空窗口、AQI 部分或全 null、搜索失败/无结果/竞态、切换城市竞态、选中索引夹紧等边界。
   - 首轮新增测试有 2 条断言笔误（`adjustPaceRange(330, [10, 15])` 的浮点取整结果应为 `6:03–6:19` 而非 `6:03–6:20`；`SelectedHourDetail` 只展示 headline + 上/下装、不展示配件），已在测试内修正；**未发现需要修改生产代码的真实 Bug**，`src/App.tsx`、`src/hooks/**`、`src/components/**` 等生产源码未改动。
+- **T-008 自测（2026-12-18 14:52，worktree `D:\github\runcast-wt\t-008`，`task/t-008 @ 8f9f4f4`）**：
+  - `npm run typecheck`：**PASS** — `tsc -b --noEmit`，0 errors，退出码 0
+  - `npm run test`：**PASS** — `Test Files 17 passed (17)`、`Tests 517 passed (517)`（既有 505 + `timeline-daily.test.tsx` 新增 11 条（含 8 条 UV 分档 `it.each`）+ `App.integration.test.tsx` 新增 1 条 daily 7 行 UV/日照断言），退出码 0
+  - `npm run build`：**PASS** — `✓ 2276 modules transformed`、`✓ built in 2.12s`；`dist/index.html`（0.53 kB）、`dist/assets/index-CXk-SJAq.css`（28.77 kB）、`dist/assets/index-CME06Ilc.js`（258.30 kB），退出码 0
+  - 实现：`DailyForecast` 每行新增「当日最大 UV（数值最多 1 位小数 + 低/中等/高/极高文字，阈值 `<3` / `3–<6` / `6–<8` / `>=8`，不依赖 `isDay`）+ 日出–日落（`extractHHmm`，en dash U+2013，缺失/非法逐项 `--:--`）」；桌面 md+ 新增第 6 列「紫外线 / 日照」（`aria-hidden` 表头同步为 7 列，md/lg 两套 `grid-cols` 收窄列宽），手机端卡片在既有 `flex-wrap` 信息行追加（`md:contents` 拆入桌面网格）；`tabular-nums`、`text-xs`、UV 等级文字复用 DESIGN §2 语义色且不只靠颜色。
+  - **真实浏览器布局实测（临时 `npm run dev -- --port 5196 --strictPort --host 127.0.0.1`，Chrome DevTools 视口模拟 + 真实 Open-Meteo 数据渲染 7 行；测后已停 dev server 并关闭标签页）**：375 / 768 / 1024 / 1280px 均 `document.documentElement.scrollWidth === clientWidth`（375: 360=360；768: 753=753；1024: 1009=1009；1280: 1265=1265，差值来自 15px 纵向滚动条）；1024px 列宽 `88px | 247.2px(1fr) | 104px | 80px | 88px | 104px | 144px`，新增 UV 文本 79px / 日照文本 87px 均 < 104px 列宽；768px 列宽 `64px | 95.2px(1fr) | 96px | 76px | 84px | 96px | 88px`，无溢出、无可见截断；375px 手机行 flex-wrap 分三行（降水+风 / UV+日照 / 温度条），新增两组均可见（79px + 12px + 115px）；`sr-only` 文本不占宽。
 
 ---
 
 ## 3. 当前阻塞项 / 已知风险
 
-- **项目尚未通过验收（T-007 结论 `CHANGES_REQUESTED`）**：已按流程派发 T-008 修复 P1-1（PRD F6 每日预报缺「最大 UV、日出–日落」）；ADR-013 已补，DESIGN/SPEC 已对齐为“Props 不变、但必须展示”。T-008 合入并复跑门禁、lead 真实浏览器验收后才可收尾。无技术阻塞，三条门禁仍绿（505 passed）。
+- **T-008 DONE，等待 lead 复核合入（项目尚未最终验收）**：T-007 CHANGES_REQUESTED 的唯一 P1-1 已修复——`DailyForecast` 每行已展示当日最大 UV（数值 + 等级文字）与日出–日落（ADR-013；Props 不变）；T-008 三条门禁绿（**517 passed / 17 files**），并在 Chrome 实测 375/768/1024/1280px 无横向溢出。仍需 lead 复核 diff、复跑门禁、`--no-ff` 合入 main 并在真实浏览器复测后才可收尾；T-007 的 7 条 P2 未处理（非阻塞，T-009 READY 未动）。
 - T-001 ~ T-006 均已由 lead 复核并合入 `main`；T-007 只读独立审查已完成（不同模型 Claude Sonnet 5.5，仅写 REVIEW_REPORT.md 与状态文件、不改源码）。
 - 执行模式：自 ADR-010 起每个任务独立 `task/t-00x` 分支 + 仓库外 worktree `D:\github\runcast-wt\t-00x`（ADR-012），lead 在 `main` 预登记认领、合并并复跑三条门禁；Agent 只在 worktree 内提交，不直接改 `main`。
 - 便宜模型路由现状（2026-12-18 13:55）：`opencode-go/glm-5.3` → 429 QUOTA；`magpie/rohaus/copilot/gemini-4-carbon` / `gemini-4-neon` → 400 INVALID_REQUEST；`magpie/opencode-go/deepseek-v4.1-flash` 探针 → 429 QUOTA；唯一稳定可用的是 `deepseek-official/deepseek-flash`，故 Wave 1 三路与 T-005 均派给该模型（跨 Agent、同模型；不再用高端模型写码）。后续若其他便宜路由恢复可再用。
@@ -85,6 +91,6 @@
 
 ## 4. 下一步推荐动作
 
-- T-008 已派发给 `deepseek-official/deepseek-flash`（worktree `D:\github\runcast-wt\t-008`，分支 `task/t-008`）：按 TASK_BOARD T-008 / ADR-013 / REVIEW_REPORT P1-1，只改 `src/components/DailyForecast.tsx` + 对应测试（必要时 `src/components/__tests__/fixtures.ts`、`src/__tests__/App.integration.test.tsx` 的 daily 区断言），Props 不变。等待其完成 → lead 复核 diff / 三条门禁 → `--no-ff` 合入 main → main 复跑 → 真实浏览器复测 375/768/1024/1280px 横向溢出。
+- lead 复核 T-008（`task/t-008 @ 8f9f4f4`）：diff 应仅 `src/components/DailyForecast.tsx`、`src/components/__tests__/timeline-daily.test.tsx`、`src/__tests__/App.integration.test.tsx` 与 `.collab` 状态文件（Props 不变、未改 types/engine/services/hooks/App/docs/package）；在 worktree 复跑 `npm run typecheck` / `npm run test`（期望 **17 files / 517 passed**）/ `npm run build` → 真实浏览器复测 375/768/1024/1280px 横向溢出与视觉/无障碍 → `--no-ff` 合入 main → main 复跑门禁 → 更新 REVIEW_REPORT / 状态并收尾。
 - T-009 可选 P2 打包暂未派发；T-008 合入后由 lead 决定是否采纳（可低成本处理 favicon 404、风向角度、选中小时按时间保存等；非阻塞）。
 - lead 最终验收：真实浏览器复测 375 / 768 / 1024 / 1280 px 无横向溢出、按钮可点击与无障碍、真实 Open-Meteo 数据链路与耗时、截图留档；随后更新 README / PROJECT_STATE / HANDOFF 并汇总。

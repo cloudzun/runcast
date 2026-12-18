@@ -214,4 +214,117 @@ describe('DailyForecast', () => {
     expect(screen.getAllByRole('img', { name: '温度数据暂缺' })).toHaveLength(2);
     expect(screen.getAllByText('温度暂缺')).toHaveLength(2);
   });
+
+  it('renders the daily max UV value with its level text and the sunrise–sunset range', () => {
+    render(
+      <DailyForecast
+        days={[
+          makeDailyAssessment({
+            date: '2026-12-18',
+            uvIndexMax: 9,
+            sunrise: '2026-12-18T07:32',
+            sunset: '2026-12-18T16:52',
+          }),
+        ]}
+      />,
+    );
+
+    const row = within(screen.getByRole('list')).getByRole('listitem');
+    const daylight = within(row).getByText('07:32–16:52');
+    expect(daylight).toBeInTheDocument();
+    // The separator is the en dash U+2013 with no surrounding spaces.
+    expect(daylight.textContent).toBe('07:32\u201316:52');
+    expect(within(row).getByText('9')).toBeInTheDocument();
+    expect(within(row).getByText('极高')).toBeInTheDocument();
+    expect(row).toHaveTextContent('UV 9 · 极高');
+
+    // The new facts are tabular and not gated behind a desktop-only (hidden) breakpoint.
+    const uvGroup = within(row).getByText('UV').parentElement;
+    expect(uvGroup).toHaveClass('tabular-nums');
+    expect(uvGroup).not.toHaveClass('hidden');
+    expect(daylight.parentElement).toHaveClass('tabular-nums');
+    expect(daylight.parentElement).not.toHaveClass('hidden');
+  });
+
+  it('keeps the aria-hidden desktop header in sync with the UV / daylight column', () => {
+    render(<DailyForecast days={[makeDailyAssessment()]} />);
+
+    const header = screen.getByText('紫外线 / 日照').closest('[aria-hidden="true"]');
+    expect(header).not.toBeNull();
+    const labels = Array.from(header?.querySelectorAll('span') ?? []).map((span) => span.textContent);
+    expect(labels).toEqual(['日期', '天气', '跑况', '降水', '风速', '紫外线 / 日照', '温度范围']);
+  });
+
+  it('falls back to UV -- for non-finite UV and --:-- for missing or invalid sun times', () => {
+    render(
+      <DailyForecast
+        days={[
+          makeDailyAssessment({ date: '2026-12-18', uvIndexMax: 0, sunrise: '', sunset: '' }),
+          makeDailyAssessment({
+            date: '2026-12-19',
+            uvIndexMax: Number.NaN,
+            sunrise: 'not-a-time',
+            sunset: '2026-12-19T25:99',
+          }),
+          makeDailyAssessment({
+            date: '2026-12-20',
+            uvIndexMax: 2.5,
+            sunrise: '2026-12-20T06:05',
+            sunset: '',
+          }),
+        ]}
+      />,
+    );
+
+    const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+
+    // uvIndexMax=0 is a valid reading: value 0 and level 低 (not treated as missing).
+    expect(within(rows[0]).getByText('0')).toBeInTheDocument();
+    expect(within(rows[0]).getByText('低')).toBeInTheDocument();
+    expect(rows[0]).toHaveTextContent('UV 0 · 低');
+    expect(within(rows[0]).getByText('--:--–--:--')).toBeInTheDocument();
+
+    // Non-finite UV shows -- without inventing a level; invalid sun times fall back per field.
+    expect(rows[1]).toHaveTextContent('UV --');
+    for (const level of ['低', '中等', '高', '极高']) {
+      expect(within(rows[1]).queryByText(level)).not.toBeInTheDocument();
+    }
+    expect(within(rows[1]).getByText('--:--–--:--')).toBeInTheDocument();
+
+    // Only the missing endpoint is replaced; the other endpoint keeps its HH:mm.
+    expect(within(rows[2]).getByText('2.5')).toBeInTheDocument();
+    expect(rows[2]).toHaveTextContent('UV 2.5 · 低');
+    expect(within(rows[2]).getByText('06:05–--:--')).toBeInTheDocument();
+  });
+
+  const uvCases: Array<[number, string, string]> = [
+    [0, '0', '低'],
+    [2.9, '2.9', '低'],
+    [3, '3', '中等'],
+    [5.9, '5.9', '中等'],
+    [6, '6', '高'],
+    [7.9, '7.9', '高'],
+    [8, '8', '极高'],
+    [9.46, '9.5', '极高'],
+  ];
+
+  it.each(uvCases)('shows daily max UV %s as %s / %s (at most one decimal, SPEC §5.5 thresholds)', (uvIndexMax, valueText, levelText) => {
+    render(
+      <DailyForecast
+        days={[
+          makeDailyAssessment({
+            date: '2026-12-18',
+            uvIndexMax,
+            sunrise: '2026-12-18T07:32',
+            sunset: '2026-12-18T16:52',
+          }),
+        ]}
+      />,
+    );
+
+    const row = within(screen.getByRole('list')).getByRole('listitem');
+    expect(within(row).getByText(valueText)).toBeInTheDocument();
+    expect(within(row).getByText(levelText)).toBeInTheDocument();
+  });
 });

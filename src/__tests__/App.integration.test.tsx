@@ -32,6 +32,7 @@ import {
   POOR_WEATHER,
   makeAirQuality,
   makeBundle,
+  makeDailySeries,
   makeHourlySeries,
   makePhaseWindowsBundle,
   makeVaryingHoursBundle,
@@ -914,6 +915,49 @@ describe('AC-08 响应式结构与无障碍基础', () => {
       }
     }
     expect(fixedWidths).toEqual([]);
+  });
+
+  it('shows the daily max UV and sunrise–sunset in all seven rows of daily-section', async () => {
+    const uvMaxima = [0, 2.5, 3, 5.9, 6, 7.9, 9];
+    const daily = makeDailySeries().map((day, index) => ({
+      ...day,
+      uvIndexMax: uvMaxima[index],
+      sunrise: `${day.date}T${String(5 + index).padStart(2, '0')}:${String(10 + index * 2).padStart(2, '0')}`,
+      sunset: `${day.date}T${String(17 + (index % 2)).padStart(2, '0')}:${String(40 - index).padStart(2, '0')}`,
+    }));
+    const bundle = makeBundle({ daily });
+    const expectedDays = evaluateRunOverview(bundle).dailyAssessments.map((assessment) => assessment.day);
+    expect(expectedDays).toHaveLength(7);
+
+    await renderLoaded(bundle);
+
+    const dailySection = screen.getByTestId('daily-section');
+    const rows = within(dailySection).getAllByRole('listitem');
+    expect(rows).toHaveLength(7);
+
+    // Expectations are computed from the fixture values (through the real engine), not hard-coded per row.
+    expectedDays.forEach((day, index) => {
+      const row = rows[index];
+      const uvValue = String(day.uvIndexMax);
+      const expectedLevel =
+        day.uvIndexMax < 3 ? '低' : day.uvIndexMax < 6 ? '中等' : day.uvIndexMax < 8 ? '高' : '极高';
+      const sunrise = extractHHmm(day.sunrise);
+      const sunset = extractHHmm(day.sunset);
+      const expectedDaylight = `${sunrise}–${sunset}`;
+
+      expect(within(row).getByText(uvValue), `row ${index} UV value`).toBeInTheDocument();
+      expect(within(row).getByText(expectedLevel), `row ${index} UV level`).toBeInTheDocument();
+      expect(row).toHaveTextContent(`UV ${uvValue} · ${expectedLevel}`);
+      expect(within(row).getByText(expectedDaylight), `row ${index} sunrise–sunset`).toBeInTheDocument();
+      expect(row).toHaveTextContent(sunrise);
+      expect(row).toHaveTextContent(sunset);
+    });
+
+    // The aria-hidden desktop header names the new UV / daylight column.
+    const header = within(dailySection).getByText('紫外线 / 日照').closest('[aria-hidden="true"]');
+    expect(header).not.toBeNull();
+    expect(header).toHaveTextContent('日期');
+    expect(header).toHaveTextContent('温度范围');
   });
 
   it('exposes accessible names for controls, a main landmark and a single h1', async () => {
