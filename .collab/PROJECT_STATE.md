@@ -3,8 +3,8 @@
 > **所有 Agent 每次会话开始必读第一份文件，结束前必须更新。**
 
 - **项目名称**：RunCast（跑者专属天气预报）
-- **当前阶段**：`Wave 1 — 全部 DONE 并合入 main（T-002 / T-003 / T-004）；Wave 2 — T-005 READY`
-- **最后更新时间**：`2026-12-18 14:03`
+- **当前阶段**：`Wave 2 — T-005 应用总装 IN_PROGRESS（worktree D:\github\runcast-wt\t-005，分支 task/t-005）`
+- **最后更新时间**：`2026-12-18 14:05`
 - **最后更新者**：`RunCast Lead / DSH`
 
 ---
@@ -17,7 +17,7 @@
 | Phase 0.5 · 契约加固 | Lead / ADR-006~011 + git 基线 | **DONE** | 补齐评分/数据层/UI 边界/基座版本/并行执行/PRD 口径；见 `DECISIONS.md` |
 | Wave 0 · 工程基座 | `T-001` | **DONE** | 交付提交 `6f872d9` + `48d4ca3`（`task/t-001`）；lead 复核三条门禁通过并合入 `main`（merge `e41a05e`）；Vite 5 + React 18 + TS 5.9 strict + Tailwind 3 + Vitest 3 + RTL + jest-dom 6 |
 | Wave 1 · 核心模块（可并行，独立 worktree） | `T-002` / `T-003` / `T-004` | **DONE** | T-002 `task/t-002 @ 3e04686`（merge `b459731`）；T-003 `task/t-003 @ 00d4d6a`（merge `ba3e990`）；T-004 `task/t-004 @ 100c947`（+ `a6213c9`，merge `3a34e69`）；三路均 lead 复核三条门禁通过；main 合并后累计 13 files / 446 tests |
-| Wave 2 · 应用集成 | `T-005` | **READY** | Hooks + `App.tsx` 组装 + 选中小时详情条；依赖 T-002/T-003/T-004 全部 DONE |
+| Wave 2 · 应用集成 | `T-005` | **IN_PROGRESS** | Owner：`DSH subagent / deepseek-official/deepseek-flash`；worktree `D:\github\runcast-wt\t-005`（分支 `task/t-005`，自 main `d3af245` 的 claim 提交创建）；Hooks + `App.tsx` 组装 + 选中小时详情条 |
 | Wave 3 · 验收与审查（顺序） | `T-006` → `T-007` | **BLOCKED (等 T-005)** | 集成测试打磨 → 只读独立审查（P0/P1 另开返修项） |
 
 ---
@@ -56,5 +56,5 @@
 
 ## 4. 下一步推荐动作
 
-- lead：Wave 1 三路全部合入（T-002/T-003/T-004）；随后按 ADR-010 预登记并派发 T-005（便宜模型 `deepseek-official/deepseek-flash`，新 worktree `D:\github\runcast-wt\t-005`，分支 `task/t-005`）。
-- T-005 Agent：按 TASK_BOARD T-005 与 HANDOFF_LOG 的 T-002/T-003/T-004 接口条目实现 hooks + App 总装；不要改 `src/types|constants|utils|services|engine|components` 和 T-001 文件；公共契约变更先返回 lead。
+- T-005 已派发给 `deepseek-official/deepseek-flash`（worktree `D:\github\runcast-wt\t-005`，分支 `task/t-005`）。等待其完成后由 lead 复核 diff / 三条门禁 → `--no-ff` 合入 main → main 复跑三道门禁 → 解锁 T-006。
+- T-005 必须接通真实数据链路（services + engine + components + hooks + App），并按 SPEC 第 6 节 / ADR-008 渲染选中小时详情条；只改 `src/hooks/**`、`src/App.tsx`、`src/main.tsx`、`src/index.css` 与 `.collab` 状态文件。

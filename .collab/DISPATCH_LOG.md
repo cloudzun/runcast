@@ -15,7 +15,7 @@
 | 2 | T-002 数据层 | DSH subagent / deepseek-official/deepseek-flash | `task/t-002` | `924a8c2`（claim） | 2026-12-18 13:50 | `3e04686` + `e20d099` | DONE（lead 复核，已合入 `b459731`） |
 | 2 | T-003 算法引擎 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-carbon 400，见 E-004） | `task/t-003` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `00d4d6a` + `b898d4e` | DONE（lead 复核，已合入 `ba3e990`） |
 | 2 | T-004 UI 组件库 | DSH subagent / deepseek-official/deepseek-flash（原 gemini-4-neon 400，见 E-005） | `task/t-004` | `c5d740c`（改派后 claim） | 2026-12-18 13:55 | `100c947` + `a6213c9` | DONE（lead 复核，已合入 `3a34e69`） |
-| 3 | T-005 应用总装 | 待定 | `task/t-005` | 待填 | 待填 | 待填 | BLOCKED |
+| 3 | T-005 应用总装 | DSH subagent / deepseek-official/deepseek-flash | `task/t-005` | `d3af245` + claim 提交 | 2026-12-18 14:05 | 待填 | IN_PROGRESS |
 | 4 | T-006 集成测试 | 待定 | `task/t-006` | 待填 | 待填 | 待填 | BLOCKED |
 | 5 | T-007 独立审查 | 待定 | `task/t-007` | 待填 | 待填 | 待填 | BLOCKED |
 
